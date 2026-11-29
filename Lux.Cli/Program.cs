@@ -61,6 +61,7 @@ namespace Lux.Cli
                 "edits-info" => EditsCmd.Info(files, opts),
                 "cache" => CacheCmd.Run(files, opts),
                 "animate" => AnimateCmd.Run(files, opts),
+                "group" => GroupCmd.Run(files, opts),
                 "inspect" => RunInspect(files),
                 "profile" => RunProfile(files),
                 "isp" => RunIsp(files, opts),
@@ -423,6 +424,11 @@ namespace Lux.Cli
                                                 slice-reveal: the colors come in slice by slice of distance.
                                                 tilt-shift: a miniature look with the focus swept through the scene.
                                               Lux writes GIF, APNG and WebP itself. MP4 and WebM need ffmpeg
+                  group <input...>            Register several captures of one scene to each other: a burst, or captures
+                                              from nearly the same place. Each capture ends as registered or refused,
+                                              with the reason. group writes a group file with the position and the
+                                              orientation of each registered capture. With --formats group-sweep it
+                                              also writes an aligned animation through the registered captures
                   cache <input...> [--level none|geometry|13mp|full]
                                               Show the analysis cache of a capture, or change it to a level:
                                                 geometry: the camera geometry and the depth map. Later exports skip that
@@ -438,9 +444,10 @@ namespace Lux.Cli
                                               They are not part of Lux
 
                 INPUT:
-                  convert, animate, inspect, mod-info, profile, isp, isp-run, edits-info and cache take one or more .lri
-                  files, directories, or both. Directories are scanned for *.lri. import-lumen-edits takes .lris files,
-                  directories, or both. devices, pull, version and depth-model take no input files.
+                  convert, animate, group, inspect, mod-info, profile, isp, isp-run, edits-info and cache take one or
+                  more .lri files, directories, or both. Directories are scanned for *.lri. group takes two or more
+                  captures. import-lumen-edits takes .lris files, directories, or both. devices, pull, version and
+                  depth-model take no input files.
 
                 REQUIREMENTS:
                   - The .NET 10 runtime, for a build from source only. The release builds contain it.
@@ -916,6 +923,47 @@ namespace Lux.Cli
                       --upright               As for convert: a photo held turned comes out upright (the default of the
                                               desktop app). The parallax, wigglegram and lens-tour frames are turned the
                                               same way
+
+                GROUP OPTIONS:
+                  group registers captures that show the same scene from places up to 0.5 m apart. It matches the
+                  picture of each capture against the pictures of the other captures. The depth map of each capture
+                  gives the metric scale. A capture is refused when its pose is in doubt. The reasons are: too few
+                  matches; out of focus or blurred; moved too far for this version; inconsistent with the group;
+                  different zoom across a baseline.
+
+                  -o, --out-directory <dir>   Write <first capture>_group.json and <first capture>_group-sweep.<ext>
+                                              (default: a lux_group/ folder beside the first capture)
+                      --formats <list>        group-sweep: also write an aligned sweep. The registered captures play in
+                                              the order of their positions along the camera path. Each frame is redrawn
+                                              for one common view direction and one common camera, and all frames are
+                                              cropped to the area that every capture shows. The scene holds still, and
+                                              only the parallax between near and far objects is left
+                      --anim-container <c>    Container of the sweep: gif (default) | apng | webp (lossless) | mp4 |
+                                              webm. mp4 and webm need ffmpeg
+                      --anim-size <px>        Long edge of the sweep frames before the crop (default 1040)
+                      --anim-ms <n>           Time per frame of the sweep in ms (default 120)
+                      --anim-loop <k>         Loop mode of the sweep: pingpong (default) | forward
+                      --anim-repeat <n>       Number of times the sweep plays (default 0 = forever)
+                      --anim-converge <k>     Distance that holds its place in the sweep: auto (default, the median
+                                              depth of the scene) | meters
+                      --anim-gif-dither <k>   As for animate
+                      --anim-gif-palette <k>  As for animate
+                      --anim-no-diff          As for animate
+                      --anim-keep-frames <d>  Also write each frame of the sweep as an exact PNG
+                      --render-threads <n>    Number of threads (default: CPU count)
+                      --no-cache              Do not read or write the analysis cache. By default group uses the cache
+                                              as convert does. With the camera geometry and the depth map in the cache,
+                                              a capture loads in a few seconds
+
+                  The group file is JSON. It holds the engine version, and for each capture: the file name, the SHA-256
+                  of the file, the status (registered or refused), the reason, the rotation and the position. The
+                  rotation is a 3x3 matrix in row order, from the group frame to the camera frame. The position is in
+                  meters in the group frame. The group frame is the camera frame of the first registered capture: x to
+                  the right, y down, z forward. For each pair of captures the file holds the evidence: the number of
+                  matches, the number of matches that agree with the pose, the reprojection error and the distance
+                  between the two captures. A note states where the metric scale comes from.
+
+                  Exit status: 0 when two or more captures are registered, else 1.
 
                 INSPECT OPTIONS:
                       (none: inspect takes only input paths)

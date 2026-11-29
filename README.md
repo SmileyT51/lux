@@ -66,6 +66,8 @@ A photo beside its depth map:
 - GDepth and stereo depth map export
 - Individual module image export (JPG only)
 - Parallax effect animations and stills
+- Capture groups (see [Capture groups](#capture-groups)): several captures of one scene, registered to each other, with an
+  aligned sweep animation through them
 - Full control over the image processing pipeline
 - Bulk processing with multithreading
 - Saved depth edits (see [Saved depth edits](#saved-depth-edits-the-luximagecontext-folder)):
@@ -83,8 +85,8 @@ A photo beside its depth map:
     edits, exports, the analysis cache.
   - The exporter that `convert` runs on.
 - **Lux.Cli** — `lux-light`. Its commands are `convert`, `inspect`, `profile`, `isp`, `isp-run`, `mod-info`, `devices`,
-  `pull`, `version`, `edits-info`, `import-lumen-edits`, `cache`, `animate`, `depth-model`. `convert` produces pictures and
-  `animate` produces animations. `convert` writes:
+  `pull`, `version`, `edits-info`, `import-lumen-edits`, `cache`, `animate`, `depth-model`, `group`. `convert` produces
+  pictures, `animate` produces animations and `group` registers several captures to each other. `convert` writes:
   - Lumen's formats: DNG, JPG, HDR, PPM and JPEG+GDepth.
   - The Lux formats that use the same render: the 16-bit TIFF, the scene-linear TIFF, the HDR gain-map JPG, the stereo depth
     pair, `lens-frames` and the experimental `parallax-*` animations and stills.
@@ -657,6 +659,56 @@ lux-light convert ~/Pictures/L16/L16_00493.lri --depth-refine --formats depth
 **The same result every time?** On one computer, yes. Between computers the network's output can differ in its last digits,
 because ONNX Runtime uses the instructions of each processor. Everything around the network uses the engine's exact arithmetic.
 
+## Capture groups
+
+A capture group is a set of captures of one scene: a burst, or captures from nearly the same place. `lux-light group`
+registers the captures to each other. It finds the position and the orientation of each camera in one common frame, in
+metric units.
+
+```
+lux-light group <captures or folder...> -o <dir> [--formats group-sweep]
+```
+
+How it works:
+
+- Each capture gives a picture (the merged picture at export level 2, a quarter of the full export size on each side: 2000 to
+  2600 pixels wide) and its depth map on the same grid.
+- A scale-space feature detector finds features in each picture and describes each one with a histogram of gradient
+  directions. Features of two pictures are matched by their descriptors.
+- For each pair of captures, the matched features of one capture become 3-D points through its depth map. The other
+  camera is placed so that the points project onto their matches. The same is done in the other direction, and the two
+  results must agree. A bundle adjustment of the pair with depth priors from both depth maps refines the pose.
+- The pairs form a graph. The strongest pairs connect the captures. Every other pair must agree with the poses that the
+  strongest pairs give, within 2.5° in rotation, 5° in direction and 20 % in length.
+- A bundle adjustment over all registered captures gives the final poses. It uses points that three or more captures
+  see. The depth maps give the metric scale.
+
+Every capture ends as registered or refused. A wrong pose is worse than no pose, so `group` refuses a capture when its pose
+is in doubt. The reasons are:
+
+| Reason | Meaning |
+|---|---|
+| too few matches | The picture has too little in common with the other pictures |
+| out of focus or blurred | The picture is too soft to match |
+| moved too far for this version | The capture is more than 0.5 m from the others, or its pose from the two depth maps does not agree |
+| inconsistent with the group | The pose of the capture disagrees with the poses of the other captures |
+| different zoom across a baseline | The capture has another zoom than the others and is not at the same place |
+
+What to expect:
+
+- Bursts and captures from nearly the same place register. This includes captures with another zoom from the same place.
+- Lengths are metric. The scale comes from the depth maps, so the absolute size can be a few percent off. The shape of the
+  group is more exact than its size.
+- A capture that was taken while the camera moved fast is distorted by the sensor readout. Its position is then less
+  exact.
+- The result is the same on every platform and for every number of threads.
+
+`--formats group-sweep` also writes an aligned sweep: an animation of the registered captures in the order of their
+positions along the camera path. Each frame is redrawn for one common view direction and one common camera. The scene
+holds still, and only the parallax between near and far objects is left. A capture that was taken while the camera turned
+is sheared by the sensor readout: the sweep measures that shear against the other frames and takes it out. The options are
+in [GROUP OPTIONS](#group-options).
+
 ## The analysis cache (`LuxImageContext/cache`)
 
 Most of the time of a full-size export goes into work that depends only on the capture:
@@ -722,12 +774,13 @@ lux-light --help
 | `edits-info <input...>` | Show the saved depth edits of a capture: the variants, the active variant, the amount of stored data, and whether all stored data is intact. `--set-active <variant\|none>` selects the variant that `convert` uses |
 | `import-lumen-edits <lris file or folder...>` | Import Lumen session files (.lris) into Lux. An import contains what Lumen saved for the photo: the depth map and depth edits, the depth effect, the tone and color settings, the crop / rotation and the rating. convert then renders the photo as Lumen does. The capture of each session (the .lri of the same name) must be beside it |
 | `animate <input...> --anim-effect <effect>` | Make an animation of each capture, as the desktop app does. The effects are:<br>rack-focus and aperture-sweep: Lumen's depth effect. Each frame is exactly the still that convert writes with `--f-number` and `--focus-depth`.<br>wigglegram: the pictures of the wide lenses.<br>parallax: a small camera move made from the photo and its depth.<br>lens-tour: each lens in turn.<br>zoom-through: a zoom from the whole picture onto telephoto detail.<br>fog: depth fog that moves through the scene.<br>pan-zoom: a push-in with a moving camera, made from the photo and its depth.<br>slice-reveal: the colors come in slice by slice of distance.<br>tilt-shift: a miniature look with the focus swept through the scene.<br>Lux writes GIF, APNG and WebP itself. MP4 and WebM need ffmpeg. Options: `lux-light --help`, ANIMATE OPTIONS |
+| `group <input...>` | Register several captures of one scene to each other: a burst, or captures from nearly the same place. Each capture ends as registered or refused, with the reason. group writes a group file with the position and the orientation of each registered capture. With `--formats group-sweep` it also writes an aligned animation through the registered captures |
 | `cache <input...> [--level none\|geometry\|13mp\|full]` | Show the analysis cache of a capture, or change it to a level (see [The analysis cache](#the-analysis-cache-luximagecontextcache)). Exports from the cache are byte-identical to exports computed from scratch |
 | `depth-model status\|install\|remove` | Show, download or delete the files that refined depth needs (`convert --depth-refine`): the depth network and the runtime that runs it. They are not part of Lux |
 
 ### INPUT
 
-- convert, animate, inspect, mod-info, profile, isp, isp-run, edits-info and cache take one or more .lri files, directories, or both. Directories are scanned for *.lri.
+- convert, animate, group, inspect, mod-info, profile, isp, isp-run, edits-info and cache take one or more .lri files, directories, or both. Directories are scanned for *.lri. group takes two or more captures.
 - import-lumen-edits takes .lris files, directories, or both.
 - devices, pull, version and depth-model take no input files.
 
@@ -1028,6 +1081,39 @@ Every format except parallax-wiggle forces the level-0 build. The run announces 
 | `--parallax-crf <n>` | AVIF encoder crf (default 18) [`--parallax-format avif`] |
 | `--parallax-order <k>` | Frame order of parallax-wiggle: sweep (default, along the rig's dominant axis from the factory extrinsics) \| label (module-name order) \| an explicit list, e.g. A5,A1,A3,A4 |
 | `--parallax-pivot <x,y,w,h>` | Hold a region of parallax-wiggle still so that the scene swings around it. Integer shift only, no resampling. Native sensor pixels |
+
+### GROUP OPTIONS
+
+`group` registers captures that show the same scene from places up to 0.5 m apart. It matches the picture of each capture
+against the pictures of the other captures. The depth map of each capture gives the metric scale. A capture is refused when
+its pose is in doubt. The reasons are: too few matches; out of focus or blurred; moved too far for this version;
+inconsistent with the group; different zoom across a baseline.
+
+| Option | Description |
+|---|---|
+| `-o, --out-directory <dir>` | Write `<first capture>_group.json` and `<first capture>_group-sweep.<ext>` (default: a lux_group/ folder beside the first capture) |
+| `--formats <list>` | group-sweep: also write an aligned sweep. The registered captures play in the order of their positions along the camera path. Each frame is redrawn for one common view direction and one common camera, and all frames are cropped to the area that every capture shows. The scene holds still, and only the parallax between near and far objects is left |
+| `--anim-container <c>` | Container of the sweep: gif (default) \| apng \| webp (lossless) \| mp4 \| webm. mp4 and webm need ffmpeg |
+| `--anim-size <px>` | Long edge of the sweep frames before the crop (default 1040) |
+| `--anim-ms <n>` | Time per frame of the sweep in ms (default 120) |
+| `--anim-loop <k>` | Loop mode of the sweep: pingpong (default) \| forward |
+| `--anim-repeat <n>` | Number of times the sweep plays (default 0 = forever) |
+| `--anim-converge <k>` | Distance that holds its place in the sweep: auto (default, the median depth of the scene) \| meters |
+| `--anim-gif-dither <k>` | As for animate |
+| `--anim-gif-palette <k>` | As for animate |
+| `--anim-no-diff` | As for animate |
+| `--anim-keep-frames <d>` | Also write each frame of the sweep as an exact PNG |
+| `--render-threads <n>` | Number of threads (default: CPU count) |
+| `--no-cache` | Do not read or write the analysis cache. By default group uses the cache as convert does. With the camera geometry and the depth map in the cache, a capture loads in a few seconds |
+
+The group file is JSON. It holds the engine version, and for each capture: the file name, the SHA-256 of the file, the status
+(registered or refused), the reason, the rotation and the position. The rotation is a 3x3 matrix in row order, from the group
+frame to the camera frame. The position is in meters in the group frame. The group frame is the camera frame of the first
+registered capture: x to the right, y down, z forward. For each pair of captures the file holds the evidence: the number of
+matches, the number of matches that agree with the pose, the reprojection error and the distance between the two captures.
+A note states where the metric scale comes from.
+
+Exit status: 0 when two or more captures are registered, else 1.
 
 ### INSPECT OPTIONS
 

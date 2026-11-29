@@ -86,6 +86,10 @@ public static class Paths
     /// find no capture and skip or fail.</summary>
     public static string Captures => Environment.GetEnvironmentVariable("LUX_TEST_CAPTURES") ?? "";
 
+    /// <summary>The folder with the captures for the capture-group tests: several captures of one scene (a burst, near-duplicates, a
+    /// line of positions, an orbit). Set <c>LUX_TEST_GROUP_CAPTURES</c>. Without it, those tests skip.</summary>
+    public static string GroupCaptures => Environment.GetEnvironmentVariable("LUX_TEST_GROUP_CAPTURES") ?? "";
+
     /// <summary>The <c>lux-light</c> program that the comparison tests run. Set <c>LUX_LIGHT</c> to its path.</summary>
     public static string LuxLight => Environment.GetEnvironmentVariable("LUX_LIGHT") ?? "lux-light";
 
