@@ -185,6 +185,10 @@ public sealed record CameraImportSummary
 public interface ICameraService : IDisposable
 {
     CameraStatus Status { get; }
+
+    /// <summary>Also list the camera's trash (<c>Trash</c>, which the camera app fills when a photo is deleted; reachable over adb).
+    /// Changing it reads the camera's list again.</summary>
+    bool IncludeTrash { get => false; set { } }
     event EventHandler? StatusChanged;
 
     /// <summary>The captures of the camera that are read so far, newest first by name. The service keeps the list of each camera after it is

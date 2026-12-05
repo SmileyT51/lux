@@ -264,6 +264,10 @@ public sealed partial class CameraViewModel : ObservableObject
 
     [RelayCommand] void SetFilter(CameraFilter f) => Filter = f;
 
+    /// <summary>Also show the photos in the camera's trash (the camera reads its list again).</summary>
+    [ObservableProperty] bool _showTrash;
+    partial void OnShowTrashChanged(bool value) => _cam.IncludeTrash = value;
+
     public bool IsNewFilter => Filter == CameraFilter.New;
     public bool IsAllFilter => Filter == CameraFilter.All;
     public bool IsSinceFilter => Filter == CameraFilter.Since;

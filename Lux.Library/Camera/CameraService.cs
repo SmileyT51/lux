@@ -27,8 +27,8 @@ public sealed record CameraServiceOptions
     /// <summary>Start polling at once (tests may set false and call <see cref="CameraService.Poll"/>).</summary>
     public bool StartPolling { get; init; } = true;
     /// <summary>Folders never listed: the L16's calibration files (<c>lightcal</c>, whose <c>.lri</c> files are not captures) and the camera
-    /// app's own caches. Folders starting with a dot are never listed either.</summary>
-    public IReadOnlyCollection<string> SkipFolders { get; init; } = new[] { "lightcal", "thumbnails", "presets" };
+    /// app's own caches, and the camera's trash (<c>Trash</c>, reachable over adb). Folders starting with a dot are never listed either.</summary>
+    public IReadOnlyCollection<string> SkipFolders { get; init; } = new[] { "lightcal", "thumbnails", "presets", "Trash" };
     /// <summary>The suggested destination; null = <c>Pictures/Light</c> in the user's home.</summary>
     public string? DefaultDestination { get; init; }
     /// <summary>Captures read per step of the details phase (thumbnails can go between steps).</summary>
@@ -181,6 +181,14 @@ public sealed class CameraService : ICameraService, ICameraImporter
         _ = _worker.Run(PrioPoll, _ => { _pollQueued = false; PollOnWorker(force: false); });
     }
 
+    volatile bool _includeTrash;
+
+    public bool IncludeTrash
+    {
+        get => _includeTrash;
+        set { if (_includeTrash == value) return; _includeTrash = value; Reconnect(); }
+    }
+
     public void Reconnect()
     {
         if (_disposed || !_available) return;
@@ -321,7 +329,7 @@ public sealed class CameraService : ICameraService, ICameraImporter
                     found.Add((folder, f, jpgs.GetValueOrDefault(Path.GetFileNameWithoutExtension(f))));
                 foreach (var s in subs)
                 {
-                    if (s.StartsWith('.') || _o.SkipFolders.Contains(s, StringComparer.OrdinalIgnoreCase)) continue;
+                    if (s.StartsWith('.') || (_o.SkipFolders.Contains(s, StringComparer.OrdinalIgnoreCase) && !(_includeTrash && s.Equals("Trash", StringComparison.OrdinalIgnoreCase)))) continue;
                     stack.Push(folder.TrimEnd('/') + "/" + s);
                 }
             }

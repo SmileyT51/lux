@@ -6,7 +6,8 @@ namespace Lux.Engine.Mtp;
 /// <summary>Selects the camera-transfer backend for the current platform.</summary>
 public static class MtpFactory
 {
-    /// <summary>libgphoto2 on Linux and macOS; Windows Portable Devices on Windows.</summary>
+    /// <summary>adb first (an L16 with USB debugging on, on any platform), then Wi-Fi (the L16 Studio camera app), then libgphoto2 on Linux
+    /// and macOS or Windows Portable Devices on Windows.</summary>
     public static IMtpBackend Backend { get; } =
-        OperatingSystem.IsWindows() ? new WpdBackend() : new GPhoto2Backend();
+        new CompositeBackend(new Adb.AdbBackend(), new Wifi.WifiBackend(), OperatingSystem.IsWindows() ? new WpdBackend() : new GPhoto2Backend());
 }

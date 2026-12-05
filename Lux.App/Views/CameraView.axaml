@@ -45,6 +45,8 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Content="Read again" Command="{Binding RetryCommand}" IsVisible="{Binding CanReread}" Classes="ghost"
                   ToolTip.Tip="Read the camera's list of captures again (about 20 seconds)" />
+          <CheckBox x:Name="ShowTrashBox" Content="Trash" IsChecked="{Binding ShowTrash}" IsVisible="{Binding IsOpen}" VerticalAlignment="Center"
+                    AutomationProperties.Name="Show the camera's trash" ToolTip.Tip="Also show the photos in the camera's trash (over a USB cable with USB debugging on)" />
         </StackPanel>
         <ComboBox Grid.Column="2" x:Name="SinceChoice" ItemsSource="{Binding SinceChoices}" SelectedItem="{Binding SinceDay}" IsVisible="{Binding IsSinceFilter}"
                   MinWidth="230" VerticalAlignment="Center" AutomationProperties.Name="Captures since" ToolTip.Tip="Show the captures of this day and later" />
