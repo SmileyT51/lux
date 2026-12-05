@@ -788,4 +788,35 @@ public sealed class DevelopTests
         Assert.Equal(SaveStatus.Saved, h.Session().Save.Status);                                     // saved before the export
         Assert.False(d.IsExportOpen);
     }
+
+    [AvaloniaFact]
+    public async Task All_tools_switch_shows_the_extra_tools_hints_hidden_edits_and_is_remembered()
+    {
+        await using var h = await DevelopHarness.OpenAsync(name: "L16_00494", allTools: false);
+        var d = h.Develop();
+        bool Shown(Control c) => c.IsEffectivelyVisible;
+        Control Tool(string name) => h.DevelopView().GetVisualDescendants().OfType<Button>().First(b => (b.DataContext as ToolViewModel)?.Name == name);
+        // simple by default: focus, aperture, exposure, crop and export; the rest hidden
+        Assert.False(d.AllTools);
+        Assert.True(Shown(SliderOf(h, AdjustmentKeys.Exposure)));
+        Assert.False(Shown(SliderOf(h, AdjustmentKeys.Contrast)));
+        Assert.True(Shown(h.DevelopView().FindControl<Control>("ApertureSlider")!) && Shown(h.DevelopView().FindControl<Control>("FocusSlider")!));
+        Assert.False(Shown(h.DevelopView().FindControl<Control>("LevelButton")!));
+        Assert.True(Shown(Tool("Focus")) && Shown(Tool("Crop")));
+        Assert.False(Shown(Tool("Match depth")));
+        // an edit with a hidden tool still applies, and a hint says so
+        Assert.False(d.HasHiddenEdits);
+        h.Session().SetValue(AdjustmentKeys.Contrast, 20);
+        d.Refresh();
+        Assert.Equal(20, h.Session().Get(AdjustmentKeys.Contrast), 9);
+        Assert.True(d.HasHiddenEdits);
+        // the hint's link turns every tool on; the setting is stored
+        d.ShowAllToolsCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(d.AllTools && !d.HasHiddenEdits);
+        Assert.True(Shown(SliderOf(h, AdjustmentKeys.Contrast)) && Shown(Tool("Match depth")) && Shown(h.DevelopView().FindControl<Control>("LevelButton")!));
+        Assert.Equal("true", h.Services.Library.Settings.GetValue(DevelopViewModel.AllToolsKey));
+        d.AllTools = false;
+        Assert.Equal("false", h.Services.Library.Settings.GetValue(DevelopViewModel.AllToolsKey));
+    }
 }

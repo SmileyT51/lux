@@ -158,10 +158,12 @@ public sealed class Harness : IAsyncDisposable
     public LibraryViewModel Library => Vm.Library;
 
     public static async Task<Harness> CreateAsync(FakeLibraryOptions? options = null, double width = 1440, double height = 900, FakeDevelopOptions? develop = null,
-                                                  Func<FakeLibrary, ICameraService>? camera = null)
+                                                  Func<FakeLibrary, ICameraService>? camera = null, bool allTools = true)
     {
         TestWindows.CloseStray();
         var lib = new FakeLibrary((options ?? new FakeLibraryOptions()) with { AutoTick = false });
+        // the tests drive every Develop tool; the simple panel (the app's default) has a test of its own
+        if (allTools) lib.Settings.SetValue(DevelopViewModel.AllToolsKey, "true");
         var platform = new TestPlatform();
         // the camera tests give a camera service over the fake camera; every other test has none
         var cam = camera?.Invoke(lib);

@@ -24,6 +24,9 @@
                 <Button Classes="toolrow" Classes.active="{Binding IsActive}" Classes.dimmed="{Binding IsDimmed}" Margin="0,0,0,4" MinHeight="40"
                         ToolTip.Tip="{Binding Tip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Name}"
                         Command="{Binding $parent[UserControl].((vm:DevelopViewModel)DataContext).ToolCommand}" CommandParameter="{Binding}">
+                  <Button.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="IsSimple" /><Binding Path="$parent[UserControl].((vm:DevelopViewModel)DataContext).AllTools" /></MultiBinding>
+                  </Button.IsVisible>
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Classes="mono small secondary" Text="{Binding Key}" VerticalAlignment="Center" />
@@ -406,14 +409,21 @@
                       ToolTip.Tip="Remove every tone, color, crop and rotation edit (Ctrl+Shift+R; undo brings them back)" ToolTip.ShowOnDisabled="True" />
               <Button Grid.Column="2" Classes="primary" HorizontalAlignment="Stretch" Content="Export…" Command="{Binding OpenExportCommand}"
                       IsEnabled="{Binding HasSession}" ToolTip.Tip="Export this photo as it is shown (Ctrl+E)" />
-              <Button Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" Content="Animate…" Command="{Binding OpenAnimateCommand}" Margin="0,8,0,0"
+              <Button Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" Content="Animate…" Command="{Binding OpenAnimateCommand}" Margin="0,8,0,0" IsVisible="{Binding AllTools}"
                       IsEnabled="{Binding HasSession}" ToolTip.Tip="Rack focus, aperture sweep, wigglegram, parallax or a tour of the lenses, with a live preview (Ctrl+Shift+A)" />
             </Grid>
           </Border>
+          <!-- simple by default: focus, aperture, exposure, crop and export; "All tools" shows the rest (only the controls hide, edits stay) -->
+          <StackPanel DockPanel.Dock="Top" Margin="12,6,12,2">
+            <ToggleSwitch x:Name="AllToolsSwitch" Content="All tools" IsChecked="{Binding AllTools}" OnContent="" OffContent="" MinHeight="32"
+                          ToolTip.Tip="Show every Develop tool, or only focus, aperture, exposure, crop and export" AutomationProperties.Name="All tools" />
+            <Button x:Name="HiddenEditsHint" Classes="link small" HorizontalAlignment="Left" Padding="0" MinHeight="24" Content="Other adjustments active — All tools"
+                    Command="{Binding ShowAllToolsCommand}" IsVisible="{Binding HasHiddenEdits}" ToolTip.Tip="This photo has edits made with tools that are hidden now" />
+          </StackPanel>
           <ScrollViewer x:Name="PanelScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel IsEnabled="{Binding HasSession}">
               <!-- histogram -->
-              <Border Classes="devsection">
+              <Border Classes="devsection" IsVisible="{Binding AllTools}">
                 <StackPanel Spacing="8">
                   <Button Classes="ghost sectionhead" Command="{Binding ToggleHistogramCommand}" ToolTip.Tip="Show or hide">
                     <Grid ColumnDefinitions="*,Auto">
@@ -425,7 +435,7 @@
                 </StackPanel>
               </Border>
               <!-- info (Ctrl+I) -->
-              <Border Classes="devsection">
+              <Border Classes="devsection" IsVisible="{Binding AllTools}">
                 <StackPanel Spacing="6">
                   <Button Classes="ghost sectionhead" Command="{Binding ToggleInfoCommand}" ToolTip.Tip="Show or hide (Ctrl+I)">
                     <Grid ColumnDefinitions="*,Auto">
@@ -469,7 +479,7 @@
                              KeyDown="OnEffectKeyDown" GotFocus="OnEffectGotFocus" LostFocus="OnEffectLostFocus" AutomationProperties.Name="Focus distance"
                              ToolTip.Tip="A distance (4.5, 4.5 m, 450 cm)" />
                   </Grid>
-                  <Grid ColumnDefinitions="84,Auto,*" IsEnabled="{Binding Depth.IsReady}">
+                  <Grid ColumnDefinitions="84,Auto,*" IsEnabled="{Binding Depth.IsReady}" IsVisible="{Binding AllTools}">
                     <TextBlock Classes="adjlabel" Classes.moved="{Binding Depth.IsLuxRendering}" Text="Rendering" VerticalAlignment="Center"
                                ToolTip.Tip="How the depth effect draws the blur" />
                     <Border Grid.Column="1" BorderBrush="{DynamicResource LuxLineLight}" BorderThickness="1" CornerRadius="2" VerticalAlignment="Center">
@@ -481,8 +491,8 @@
                       </StackPanel>
                     </Border>
                   </Grid>
-                  <TextBlock x:Name="RenderingNote" Classes="small secondary wrap" Text="{x:Static vm:DepthViewModel.LuxRenderingText}" />
-                  <CheckBox Content="Shade outside focal region" IsChecked="{Binding Depth.ShadeOutsideFocus}" IsEnabled="{Binding Depth.CanShade}" MinHeight="32"
+                  <TextBlock x:Name="RenderingNote" Classes="small secondary wrap" IsVisible="{Binding AllTools}" Text="{x:Static vm:DepthViewModel.LuxRenderingText}" />
+                  <CheckBox Content="Shade outside focal region" IsChecked="{Binding Depth.ShadeOutsideFocus}" IsEnabled="{Binding Depth.CanShade}" MinHeight="32" IsVisible="{Binding AllTools}"
                             ToolTip.Tip="Shade the parts of the photo that can't be brought into focus (H)" AutomationProperties.Name="Shade outside focal region" />
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Classes="secondary" Text="In focus" />
@@ -511,6 +521,9 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:AdjustmentRowViewModel">
                         <Panel>
+                          <Panel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="IsSimple" /><Binding Path="$parent[UserControl].((vm:DevelopViewModel)DataContext).AllTools" /></MultiBinding>
+                          </Panel.IsVisible>
                           <Grid ColumnDefinitions="84,*,62" Height="30" IsVisible="{Binding IsSlider}">
                             <!-- a name of two words (Highlight recovery) takes two lines -->
                             <TextBlock Classes="adjlabel" Classes.moved="{Binding !IsDefault}" Text="{Binding Name}" DoubleTapped="OnAdjustmentLabelDoubleTapped"
@@ -544,7 +557,7 @@
                             Content="{Binding IsPortraitAspects, Converter={x:Static v:DevelopView.OrientationLabel}}"
                             ToolTip.Tip="Landscape or portrait presets (X while cropping)" />
                   </Grid>
-                  <Grid ColumnDefinitions="*,4,*,4,*,4,*">
+                  <Grid ColumnDefinitions="*,4,*,4,*,4,*" IsVisible="{Binding AllTools}">
                     <Button Classes="iconbutton" Command="{Binding RotateLeftCommand}" ToolTip.Tip="Rotate left (Ctrl+[)" AutomationProperties.Name="Rotate left">
                       <Path Classes="icon" Data="M 5,9 A 6,6 0 1 1 6.5,15 M 4.5,4.5 L 5,9 L 9.5,8.5" />
                     </Button>
@@ -558,9 +571,13 @@
                       <Path Classes="icon" Data="M 3,10 L 17,10 M 6,8 L 10,3 L 14,8 Z M 6,12 L 10,17 L 14,12 Z" />
                     </Button>
                   </Grid>
-                  <Button HorizontalAlignment="Stretch" Content="{Binding RotateAsHeldLabel}" Command="{Binding RotateAsHeldCommand}" IsVisible="{Binding CanRotateAsHeld}"
-                          ToolTip.Tip="{Binding RotateAsHeldTip}" />
-                  <Grid ColumnDefinitions="Auto,8,*">
+                  <Button HorizontalAlignment="Stretch" Content="{Binding RotateAsHeldLabel}" Command="{Binding RotateAsHeldCommand}"
+                          ToolTip.Tip="{Binding RotateAsHeldTip}">
+                    <Button.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="CanRotateAsHeld" /><Binding Path="AllTools" /></MultiBinding>
+                    </Button.IsVisible>
+                  </Button>
+                  <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding AllTools}">
                     <Button x:Name="LevelButton" Content="Level" Command="{Binding LevelCommand}" IsEnabled="{Binding CanLevel}" ToolTip.Tip="{Binding LevelTip}" />
                     <TextBlock Grid.Column="2" Classes="small secondary" Text="{Binding LevelNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
                   </Grid>
@@ -568,7 +585,7 @@
                 </StackPanel>
               </Border>
               <!-- presets, copy / paste -->
-              <Border Classes="devsection" BorderThickness="0">
+              <Border Classes="devsection" BorderThickness="0" IsVisible="{Binding AllTools}">
                 <StackPanel Spacing="6">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Classes="strong" Text="Presets" VerticalAlignment="Center" />

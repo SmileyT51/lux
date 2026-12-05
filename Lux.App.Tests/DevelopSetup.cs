@@ -19,9 +19,10 @@ public static class DevelopHarness
     public static FakeDevelopSession Session(this Harness h) => (FakeDevelopSession)h.Develop().Session!;
 
     /// <summary>The screenshot scope with L16_00493 open in Develop, its picture fully on screen.</summary>
-    public static async Task<Harness> OpenAsync(FakeDevelopOptions? develop = null, string name = "L16_00493", double width = 1440, double height = 900)
+    public static async Task<Harness> OpenAsync(FakeDevelopOptions? develop = null, string name = "L16_00493", double width = 1440, double height = 900,
+                                                bool allTools = true)
     {
-        var h = await Harness.CreateAsync(develop: develop, width: width, height: height);
+        var h = await Harness.CreateAsync(develop: develop, width: width, height: height, allTools: allTools);
         await h.MockupSelectionAsync();
         var item = h.Library.Items.First(i => i.Name == name);
         h.Library.Click(item, false, false);

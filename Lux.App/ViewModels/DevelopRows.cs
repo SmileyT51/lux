@@ -32,6 +32,8 @@ public sealed partial class AdjustmentRowViewModel : ObservableObject, IAdjustme
     /// <summary>The row is a switch (a check box) and not a slider.</summary>
     public bool IsToggle => Spec.Toggle;
     public bool IsSlider => !Spec.Toggle;
+    /// <summary>Shown without "All tools" (exposure only).</summary>
+    public bool IsSimple => Key == AdjustmentKeys.Exposure;
     /// <summary>The state of a switch row. A change is one history step.</summary>
     public bool IsOn
     {
@@ -164,6 +166,8 @@ public sealed partial class ToolViewModel(string name, string key, string tip, b
     public PageTool Kind { get; } = kind;
     /// <summary>Quick select's row: match depth with the quick-select applicator.</summary>
     public bool IsQuickSelect => Name == "Quick select";
+    /// <summary>Shown without "All tools" (focus and crop; the depth-editing tools need "All tools").</summary>
+    public bool IsSimple => Kind is PageTool.Focus or PageTool.Crop;
     [ObservableProperty] string _tip = tip;
     public bool IsAvailable { get; } = available;
     [ObservableProperty] bool _isActive;

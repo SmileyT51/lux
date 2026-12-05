@@ -67,6 +67,7 @@ public sealed partial class DevelopViewModel : ObservableObject, IAsyncDisposabl
         };
         RefreshPresets();
         s.ViewerPrefs.Load(s.Library.Settings);
+        _allTools = s.Library.Settings.GetValue(AllToolsKey) == "true";
         // the render progress: re-read once a second while something is coming (notices a picture that stops moving)
         _renderTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _renderTimer.Tick += (_, _) => RefreshRender();
@@ -362,7 +363,7 @@ public sealed partial class DevelopViewModel : ObservableObject, IAsyncDisposabl
                      nameof(CanRevert), nameof(SaveText), nameof(StatusSaved), nameof(StatusQuality), nameof(StatusZoom), nameof(IsProcessing), nameof(ProcessingProgress),
                      nameof(ViewerState), nameof(OnScreenText), nameof(OnScreenQuality), nameof(IsPreviewOnScreen), nameof(Is13OnScreen), nameof(IsFullOnScreen),
                      nameof(CanPaste), nameof(ClipboardText), nameof(RatingStars), nameof(Rating), nameof(CanPrevious), nameof(CanNext), nameof(ShowEmpty),
-                     nameof(PositionText), nameof(StandInTurn), nameof(CompareMode), nameof(IsSplit), nameof(IsToggle), nameof(BeforeAfterLabel),
+                     nameof(PositionText), nameof(HasHiddenEdits), nameof(StandInTurn), nameof(CompareMode), nameof(IsSplit), nameof(IsToggle), nameof(BeforeAfterLabel),
                  })
             OnPropertyChanged(p);
     }
@@ -543,6 +544,22 @@ public sealed partial class DevelopViewModel : ObservableObject, IAsyncDisposabl
         s.ResetToneAndColour();
         Refresh();
     }
+
+    // ============================================================================================================ simple / all tools
+
+    /// <summary>The setting "All tools" in the Develop panel (off unless turned on: the panel shows focus, aperture, exposure, crop and export).</summary>
+    public const string AllToolsKey = "develop.all_tools";
+    /// <summary>Every tool shown; off hides only the controls — edits made with them still apply, shortcuts still work.</summary>
+    [ObservableProperty] bool _allTools;
+    partial void OnAllToolsChanged(bool value)
+    {
+        _s.Library.Settings.SetValue(AllToolsKey, value ? "true" : "false");
+        OnPropertyChanged(nameof(HasHiddenEdits));
+    }
+    [RelayCommand] void ShowAllTools() => AllTools = true;
+    /// <summary>A hidden tool has changed this photo: a hint says so, so nothing is silently invisible.</summary>
+    public bool HasHiddenEdits => !AllTools && Session is { } s
+        && (Adjustments.Any(r => !r.IsSimple && !r.IsDefault) || s.Geometry.HasTurnOrFlip || s.Geometry.HasLevel || Depth.IsLuxRendering);
 
     [ObservableProperty] HistogramData? _histogram;
     [ObservableProperty] bool _infoExpanded;
