@@ -364,4 +364,32 @@ public sealed class InteractionTests
         Assert.Equal(777, again.Height);
         Assert.Equal("1234", h.Lib.Settings.GetValue("window.width"));
     }
+
+    [AvaloniaFact]
+    public void Window_position_is_restored_only_on_a_screen()
+    {
+        var screen = new[] { new Avalonia.PixelRect(0, 25, 1920, 1055) };
+        Assert.True(MainWindow.IsOnScreen(new PixelPoint(100, 100), 1440, screen));
+        Assert.True(MainWindow.IsOnScreen(new PixelPoint(1700, 100), 1440, screen));    // mostly off to the right, the bar still grabbable
+        Assert.False(MainWindow.IsOnScreen(new PixelPoint(2500, 100), 1440, screen));   // on a screen that is gone
+        Assert.False(MainWindow.IsOnScreen(new PixelPoint(100, 1070), 1440, screen));   // title bar below the bottom edge
+        Assert.True(MainWindow.IsOnScreen(new PixelPoint(5000, 5000), 1440, Array.Empty<Avalonia.PixelRect>()));
+    }
+
+    [AvaloniaFact]
+    public async Task Menu_follows_the_page_and_switches_it()
+    {
+        await using var h = await Harness.CreateAsync();
+        var items = NativeMenu.GetMenu(h.Window)!.Items.OfType<NativeMenuItem>().SelectMany(m => m.Menu!.Items.OfType<NativeMenuItem>()).ToList();
+        NativeMenuItem Item(string header, bool visible = true) => items.Single(i => i.Header == header && i.IsVisible == visible);
+        Assert.True(Item("Select All").IsEnabled);
+        Assert.True(Item("Export…").IsEnabled);
+        Assert.False(Item("Undo").IsEnabled);
+        Item("Queue").Command!.Execute(Item("Queue").CommandParameter);
+        Assert.Equal(Page.Queue, h.Vm.CurrentPage);
+        Assert.False(Item("Select All").IsEnabled);
+        Assert.False(Item("Export…").IsEnabled);
+        h.Vm.IsFirstRun = true;
+        Assert.False(Item("Develop").IsEnabled);
+    }
 }

@@ -115,13 +115,25 @@ public partial class MainWindow : Window
             Width = w;
             Height = h;
         }
-        if (D(s.GetValue("window.x")) is double x && D(s.GetValue("window.y")) is double y)
+        // a screen that was unplugged since would put the window out of reach: then it opens centred
+        if (D(s.GetValue("window.x")) is double x && D(s.GetValue("window.y")) is double y
+            && IsOnScreen(new PixelPoint((int)x, (int)y), Width, Screens.All.Select(sc => sc.WorkingArea)))
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
             Position = new PixelPoint((int)x, (int)y);
         }
         if (s.GetValue("window.maximized") == "true") WindowState = WindowState.Maximized;
     }
+
+    /// <summary>Whether enough of the title bar at <paramref name="topLeft"/> lies on one of the screens to grab it (no screens known: yes).</summary>
+    internal static bool IsOnScreen(PixelPoint topLeft, double width, IEnumerable<PixelRect> workingAreas)
+    {
+        var bar = new PixelRect(topLeft.X, topLeft.Y, (int)width, 30);
+        var areas = workingAreas.ToList();
+        return areas.Count == 0 || areas.Any(a => a.Intersect(bar) is { Width: >= 100, Height: >= 30 });
+    }
+
+    void OnMinimizeClick(object? sender, EventArgs e) => WindowState = WindowState.Minimized;
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {

@@ -24,6 +24,50 @@
     <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Camera}" />
     <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Settings}" />
   </Window.KeyBindings>
+  <!-- the macOS menu bar (Windows shows none; a Linux global menu may): each item runs a command the window already has, with the Mac's Cmd gestures -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="File">
+        <NativeMenu>
+          <NativeMenuItem Header="Add Folder…" Command="{Binding AddFolderCommand}" />
+          <NativeMenuItem Header="Import from Camera" Command="{Binding OpenCameraCommand}" />
+          <NativeMenuItem Header="Find Lumen Edits…" Command="{Binding FindLumenEditsCommand}" />
+          <NativeMenuItemSeparator />
+          <NativeMenuItem Header="Export…" Gesture="Cmd+E" Command="{Binding Library.OpenExportCommand}" IsVisible="{Binding !IsDevelop}" IsEnabled="{Binding IsLibrary}" />
+          <NativeMenuItem Header="Export…" Gesture="Cmd+E" Command="{Binding Develop.OpenExportCommand}" IsVisible="{Binding IsDevelop}" IsEnabled="{Binding Develop.HasItem}" />
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="Edit">
+        <NativeMenu>
+          <NativeMenuItem Header="Undo" Gesture="Cmd+Z" Command="{Binding Develop.UndoCommand}">
+            <NativeMenuItem.IsEnabled>
+              <MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="IsDevelop" /><Binding Path="Develop.CanUndo" /></MultiBinding>
+            </NativeMenuItem.IsEnabled>
+          </NativeMenuItem>
+          <NativeMenuItem Header="Redo" Gesture="Cmd+Shift+Z" Command="{Binding Develop.RedoCommand}">
+            <NativeMenuItem.IsEnabled>
+              <MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="IsDevelop" /><Binding Path="Develop.CanRedo" /></MultiBinding>
+            </NativeMenuItem.IsEnabled>
+          </NativeMenuItem>
+          <NativeMenuItemSeparator />
+          <NativeMenuItem Header="Select All" Gesture="Cmd+A" Command="{Binding Library.SelectAllCommand}" IsEnabled="{Binding ShowLibraryPage}" />
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="View">
+        <NativeMenu>
+          <NativeMenuItem Header="Library" Gesture="Cmd+D1" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Library}" />
+          <NativeMenuItem Header="Develop" Gesture="Cmd+D2" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Develop}" IsEnabled="{Binding !IsFirstRun}" />
+          <NativeMenuItem Header="Queue" Gesture="Cmd+D3" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Queue}" IsEnabled="{Binding !IsFirstRun}" />
+          <NativeMenuItem Header="Camera" Gesture="Cmd+D4" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Camera}" />
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="Window">
+        <NativeMenu>
+          <NativeMenuItem Header="Minimize" Gesture="Cmd+M" Click="OnMinimizeClick" />
+        </NativeMenu>
+      </NativeMenuItem>
+    </NativeMenu>
+  </NativeMenu.Menu>
 
   <Panel>
     <DockPanel>

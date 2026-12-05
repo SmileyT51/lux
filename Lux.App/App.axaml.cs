@@ -42,6 +42,8 @@ public partial class App : Application
                 DockBadge.Follow(services.Camera);
                 var vm = new MainViewModel(services);
                 var window = new MainWindow { DataContext = vm };
+                // the macOS app menu ("Lux"): Settings… where a Mac user looks for it; Avalonia adds Hide and Quit
+                NativeMenu.SetMenu(this, new NativeMenu { new NativeMenuItem("Settings…") { Command = vm.ShowPageCommand, CommandParameter = Page.Settings, Gesture = new Avalonia.Input.KeyGesture(Avalonia.Input.Key.OemComma, Avalonia.Input.KeyModifiers.Meta) } });
                 platform.Window = window;
                 desktop.MainWindow = window;
                 // an exception in an event handler is recorded in the problem log and shown as a notice; the app continues
