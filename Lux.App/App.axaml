@@ -3,6 +3,12 @@
              x:Class="Lux.App.App"
              Name="Lux"
              RequestedThemeVariant="Dark">
+  <!-- declared here, its command set in App.axaml.cs: a menu set only in code comes too late, and macOS then shows Avalonia's default ("About Avalonia") -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="Settings…" Gesture="Cmd+OemComma" />
+    </NativeMenu>
+  </NativeMenu.Menu>
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
