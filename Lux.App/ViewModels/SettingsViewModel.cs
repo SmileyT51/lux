@@ -177,6 +177,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] bool _watchFolders;
     [ObservableProperty] bool _askExtraStorage;
     [ObservableProperty] bool _showAsHeld;
+    /// <summary>A camera that connects with new captures brings the Camera page forward (<see cref="MainViewModel.OpenCameraKey"/>; default on).</summary>
+    [ObservableProperty] bool _openCameraOnConnect;
     [ObservableProperty] string _exportFolder = "";
     public IReadOnlyList<ChoiceOption> CollisionChoices { get; } = new ChoiceOption[]
     {
@@ -202,6 +204,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         WatchFolders = _set.WatchFolders;
         AskExtraStorage = !_set.DontAskAboutExtraStorage;
         ShowAsHeld = _set.ShowPhotosAsHeld;
+        OpenCameraOnConnect = _set.GetValue(MainViewModel.OpenCameraKey) != "false";
         ExportFolder = _set.DefaultExportFolder ?? ExportPanelViewModel.DefaultFolderDisplay;
         Collision = CollisionChoices.FirstOrDefault(c => c.Value == (int)_set.ExportIfExists) ?? CollisionChoices[0];
         ExportUnturned = _set.ExportUnturned;
@@ -424,6 +427,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnWatchFoldersChanged(bool value) => Write(s => s.WatchFolders = value);
     partial void OnAskExtraStorageChanged(bool value) => Write(s => s.DontAskAboutExtraStorage = !value);
     partial void OnShowAsHeldChanged(bool value) => Write(s => s.ShowPhotosAsHeld = value);
+    partial void OnOpenCameraOnConnectChanged(bool value) => Write(s => s.SetValue(MainViewModel.OpenCameraKey, value ? "true" : "false"));
     partial void OnSwapWholeChanged(bool value) { if (!_loading) CommitSwap(); }
 
     /// <summary>The Viewer section's two numbers (Enter or leaving the field); an unreadable one keeps the value and says why.</summary>

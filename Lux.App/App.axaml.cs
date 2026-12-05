@@ -39,6 +39,7 @@ public partial class App : Application
                     return;
                 }
                 ThumbnailView.Cache = services.Thumbnails;
+                DockBadge.Follow(services.Camera);
                 var vm = new MainViewModel(services);
                 var window = new MainWindow { DataContext = vm };
                 platform.Window = window;

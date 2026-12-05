@@ -97,6 +97,19 @@
         </StackPanel>
       </Border>
 
+      <!-- Camera -->
+      <Border Classes="section">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="large" Text="Camera" />
+          <CheckBox IsChecked="{Binding OpenCameraOnConnect}">
+            <StackPanel>
+              <TextBlock Text="Open the Camera page when a camera connects" />
+              <TextBlock Classes="secondary small wrap" Text="Only when the camera has captures not yet in the library, with them ticked for import; not while a photo is open in Develop." />
+            </StackPanel>
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
       <!-- Viewer: how a changed picture is swapped in -->
       <Border x:Name="ViewerSection" Classes="section">
         <StackPanel Spacing="10">

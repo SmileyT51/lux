@@ -25,6 +25,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
         Develop = new DevelopViewModel(s, this, Library, Queue);
         Camera = new CameraViewModel(s, _events, Notify);
         Camera.StatusTextsChanged += RaiseStatus;
+        Camera.StatusTextsChanged += OpenCameraOnConnect;
+        Camera.ImportShown += ids => { if (IsCamera) ShowInLibrary(ids); };   // not when the user went elsewhere meanwhile
         Camera.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(CameraViewModel.SelectionSummary) or nameof(CameraViewModel.FreeSpaceText) or nameof(CameraViewModel.ImportProgressText)) RaiseStatus();
@@ -227,14 +229,40 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     void OpenLumenImportCore(string label, Func<CancellationToken, Task<CaptureQuery>> scope, IReadOnlyCollection<string>? only)
     {
         LumenImportViewModel? vm = null;
-        vm = new LumenImportViewModel(_s, label, scope, only, () => CloseDialog(vm!), ids =>
-        {
-            CurrentPage = Page.Library;
-            var node = Library.Tree.FirstOrDefault(n => n.Key == "all");
-            if (node != null && Library.SelectedNode != node) Library.SelectedNode = node;
-            _ = Library.RequeryAsync().ContinueWith(_ => Avalonia.Threading.Dispatcher.UIThread.Post(() => Library.SelectIds(ids)), TaskScheduler.Default);
-        }, Notify);
+        vm = new LumenImportViewModel(_s, label, scope, only, () => CloseDialog(vm!), ShowInLibrary, Notify);
         ShowDialog(vm);
+    }
+
+    /// <summary>The Library with all captures, these selected and scrolled to (after an import from Lumen or from the camera).</summary>
+    void ShowInLibrary(IEnumerable<string> ids)
+    {
+        CurrentPage = Page.Library;
+        var node = Library.Tree.FirstOrDefault(n => n.Key == "all");
+        if (node != null && Library.SelectedNode != node) Library.SelectedNode = node;
+        _ = Library.RequeryAsync().ContinueWith(_ => Avalonia.Threading.Dispatcher.UIThread.Post(() => Library.SelectIds(ids)), TaskScheduler.Default);
+    }
+
+    // ============================================================================================================ camera connected
+
+    /// <summary>The setting "Open the Camera page when a camera connects" (on unless turned off in Settings).</summary>
+    public const string OpenCameraKey = "camera.open_on_connect";
+    bool _cameraSeen;
+
+    /// <summary>
+    /// A camera that connects with captures not yet in the library brings the Camera page forward, with the New filter and every new capture
+    /// ticked, so one click on Import takes them. It is decided once per connection, when the camera is listed (not while it is still being read,
+    /// so no capture arrives unticked afterwards), and not while a photo is open in Develop or a dialog is showing: then the status bar's
+    /// "connected · 38 new" is the only sign, and the page stays as it is when the user leaves Develop. Unplugging ends the connection.
+    /// </summary>
+    void OpenCameraOnConnect()
+    {
+        var st = Camera.Status;
+        if (st.State is CameraState.NotConnected or CameraState.Unavailable) { _cameraSeen = false; return; }
+        if (_cameraSeen || st.State != CameraState.Connected) return;
+        _cameraSeen = true;   // decided once, when the camera is first listed: new captures later in the same connection do not move the page
+        if (st.New == 0 || st.IsImporting || IsCamera || IsDialogOpen || (IsDevelop && Develop.Item != null) || _s.Library.Settings.GetValue(OpenCameraKey) == "false") return;
+        CurrentPage = Page.Camera;
+        Camera.SelectAllNew();
     }
 
     // ============================================================================================================ dialogs and notices

@@ -97,6 +97,7 @@ public sealed partial class CameraViewModel : ObservableObject
     double _viewportWidth = -1;
     CancellationTokenSource? _planCts;
     JobInfo? _importJob;
+    long? _showWhenDone;
 
     public CameraViewModel(AppServices s, LibraryEvents events, Action<string> notify)
     {
@@ -122,7 +123,7 @@ public sealed partial class CameraViewModel : ObservableObject
         };
         _cam.StatusChanged += (_, _) => Post();
         _cam.CapturesChanged += (_, _) => Post();
-        _cam.LastImportChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(RaiseLastImport);
+        _cam.LastImportChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(OnLastImport);
         events.JobsChanged += OnJobs;
         events.CapturesChanged += (_, _) => RaiseLastImport();   // the analysis count of the last import
         SetViewportWidth(1100);   // until the page reports its width
@@ -390,6 +391,15 @@ public sealed partial class CameraViewModel : ObservableObject
         Rebuild();
     }
 
+    /// <summary>The camera page opened by itself for a camera just connected: the New filter, with every new capture ticked, so one click on
+    /// Import takes them all (also when the same camera returns with a selection kept from before).</summary>
+    public void SelectAllNew()
+    {
+        Filter = CameraFilter.New;
+        foreach (var i in _items.Values) if (!i.InLibrary) _selected.Add(i.Key);
+        Rebuild();
+    }
+
     public bool AllVisibleSelected => _visible.Count > 0 && _visible.All(v => _selected.Contains(v.Key));
     public string SelectAllLabel => AllVisibleSelected ? "Select none" : "Select all";
 
@@ -527,6 +537,7 @@ public sealed partial class CameraViewModel : ObservableObject
         {
             long id = _cam.StartImport(caps, Options);
             _importJob = _s.Library.Jobs.Get(id);
+            _showWhenDone = id;
             _notify(caps.Count == 1 ? $"Importing {caps[0].Name} — it is in the Queue" : $"Importing {caps.Count} captures — they are in the Queue");
         }
         catch (LibraryException e) { _notify(e.Message); }
@@ -621,6 +632,19 @@ public sealed partial class CameraViewModel : ObservableObject
         _ = Task.Run(() => _s.Library.Jobs.Retry(id)).ContinueWith(t =>
             Avalonia.Threading.Dispatcher.UIThread.Post(() => _notify(t.IsCompletedSuccessfully && t.Result is not null ? "Continuing the import — the photos already copied are skipped" : "The import cannot be continued; import the photos again")),
             TaskScheduler.Default);
+    }
+
+    /// <summary>The captures of an import started with this page's Import button, once it is complete and the library has found them (the
+    /// shell shows them in the Library). Raised once per import; not for a stopped or canceled one, nor for one continued later.</summary>
+    public event Action<IReadOnlyList<string>>? ImportShown;
+
+    void OnLastImport()
+    {
+        RaiseLastImport();
+        if (_showWhenDone is not long id || LastImport is not { } l || l.JobId != id) return;
+        if (l.State is CameraImportState.Stopped or CameraImportState.Cancelled) _showWhenDone = null;
+        // the captures are known only after the folder scan: an earlier save of the same import has none yet
+        else if (l.State == CameraImportState.Complete && l.CaptureIds.Count > 0) { _showWhenDone = null; ImportShown?.Invoke(l.CaptureIds); }
     }
 
     void RaiseLastImport()

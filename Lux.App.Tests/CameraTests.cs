@@ -346,6 +346,11 @@ public sealed class CameraTests
         var analysis = r.H.Lib.Jobs.GetJobs().Where(j => j.Kind == JobKind.Analysis).Select(j => j.CaptureId).ToHashSet();
         _out.WriteLine($"analysis jobs: {analysis.Count}; imported ids: {ids.Count}; missing: {string.Join(", ", ids.Values.Where(v => !analysis.Contains(v)).Select(v => v[..8]))}");
         Assert.True(ids.Values.All(analysis.Contains), "analysis queued for every imported capture");
+        // started from the Camera page, which is still showing: the Library shows the imported captures, selected
+        await r.H.SettleAsync(() => r.H.Vm.IsLibrary && r.H.Vm.Library.SelectedCount == 12, 5000, waitThumbnails: false);
+        Assert.Equal(Page.Library, r.H.Vm.CurrentPage);
+        Assert.Equal(ids.Values.OrderBy(x => x), r.H.Vm.Library.Targets().OrderBy(x => x));
+        r.H.Vm.CurrentPage = Page.Camera;
         await r.H.SettleAsync(() => r.Service.Status.New == 26, 5000, waitThumbnails: false);
         Assert.Equal(26, r.Service.Status.New);
         Assert.Equal("Light L16 connected · 26 new", r.H.Vm.StatusDevice);
@@ -369,6 +374,74 @@ public sealed class CameraTests
         Assert.Equal(JobState.Done, again.State);
         Assert.Contains("12 photos already there", again.Notes);
         Assert.Equal(12, r.Camera.CaptureReads);   // nothing was read twice
+    }
+
+    /// <summary>Plug the camera in (or pull it) and let the service see it.</summary>
+    static async Task PlugAsync(Rig r, bool plugged)
+    {
+        if (plugged) r.Camera.Plug(); else r.Camera.Unplug();
+        r.Service.Poll();
+        var want = plugged ? CameraState.Connected : CameraState.NotConnected;
+        await r.H.SettleAsync(() => r.Vm.State == want, 15_000, waitThumbnails: false);
+        await r.H.SettleAsync(waitThumbnails: false);
+    }
+
+    [AvaloniaFact]
+    public async Task A_camera_with_new_captures_opens_the_camera_page_once_per_connection_with_the_new_ones_ticked()
+    {
+        await using var r = await OpenAsync("auto-open", plugged: false);
+        r.H.Vm.CurrentPage = Page.Library;
+        r.Vm.SetFilterCommand.Execute(CameraFilter.All);
+        await PlugAsync(r, true);
+        Assert.Equal(Page.Camera, r.H.Vm.CurrentPage);
+        Assert.Equal(CameraFilter.New, r.Vm.Filter);
+        Assert.Equal(38, r.Vm.SelectedCount);
+        await r.Vm.UpdatePlanAsync();
+        Assert.True(r.Vm.CanImport, r.Vm.Problem);
+
+        // the same connection: the page is not brought forward again
+        r.H.Vm.CurrentPage = Page.Library;
+        r.Service.Poll();
+        r.Vm.Refresh();
+        await r.H.SettleAsync(waitThumbnails: false);
+        Assert.Equal(Page.Library, r.H.Vm.CurrentPage);
+
+        // a new connection is, with every new capture ticked again (also the one the user unticked before)
+        r.Vm.Toggle(r.Vm.Visible[0], false);
+        Assert.Equal(37, r.Vm.SelectedCount);
+        await PlugAsync(r, false);
+        await PlugAsync(r, true);
+        Assert.Equal(Page.Camera, r.H.Vm.CurrentPage);
+        Assert.Equal(38, r.Vm.SelectedCount);
+
+        // with the setting off it is not
+        r.H.Vm.CurrentPage = Page.Settings;
+        Assert.True(r.H.Vm.Settings!.OpenCameraOnConnect);
+        r.H.Vm.Settings.OpenCameraOnConnect = false;
+        await r.H.SettleAsync(() => r.H.Lib.Settings.GetValue(MainViewModel.OpenCameraKey) == "false", 3000, waitThumbnails: false);
+        r.H.Vm.CurrentPage = Page.Library;
+        await PlugAsync(r, false);
+        await PlugAsync(r, true);
+        Assert.Equal(Page.Library, r.H.Vm.CurrentPage);
+    }
+
+    [AvaloniaFact]
+    public async Task A_camera_connecting_while_a_photo_is_open_in_develop_leaves_the_page_alone()
+    {
+        await using var r = await OpenAsync("auto-open-develop", plugged: false);
+        r.H.Vm.CurrentPage = Page.Library;
+        await r.H.SettleAsync(() => r.H.Vm.Library.Items.Count > 0, 5000, waitThumbnails: false);
+        r.H.Vm.OpenInDevelop(r.H.Vm.Library.Items[0]);
+        await r.H.SettleAsync(() => r.H.Vm.Develop.Item != null, 5000, waitThumbnails: false);
+        await PlugAsync(r, true);
+        Assert.Equal(Page.Develop, r.H.Vm.CurrentPage);
+        Assert.Equal("Light L16 connected · 38 new", CameraDeviceStatus.Describe(r.Vm.Status));   // what the status bar says elsewhere
+        Assert.Equal(0, r.Vm.SelectedCount);
+        // leaving Develop later does not bring it forward either (that connection was offered already)
+        r.H.Vm.CurrentPage = Page.Library;
+        r.Vm.Refresh();
+        await r.H.SettleAsync(waitThumbnails: false);
+        Assert.Equal(Page.Library, r.H.Vm.CurrentPage);
     }
 
     [AvaloniaFact]
