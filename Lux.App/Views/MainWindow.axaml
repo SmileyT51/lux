@@ -37,20 +37,21 @@
           <NativeMenuItem Header="Export…" Gesture="Cmd+E" Command="{Binding Develop.OpenExportCommand}" IsVisible="{Binding IsDevelop}" IsEnabled="{Binding Develop.HasItem}" />
         </NativeMenu>
       </NativeMenuItem>
+      <!-- no Cmd+Z / Cmd+A here: a menu shortcut takes the key before a text box; the pages handle those keys themselves -->
       <NativeMenuItem Header="Edit">
         <NativeMenu>
-          <NativeMenuItem Header="Undo" Gesture="Cmd+Z" Command="{Binding Develop.UndoCommand}">
+          <NativeMenuItem Header="Undo" Command="{Binding Develop.UndoCommand}">
             <NativeMenuItem.IsEnabled>
               <MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="IsDevelop" /><Binding Path="Develop.CanUndo" /></MultiBinding>
             </NativeMenuItem.IsEnabled>
           </NativeMenuItem>
-          <NativeMenuItem Header="Redo" Gesture="Cmd+Shift+Z" Command="{Binding Develop.RedoCommand}">
+          <NativeMenuItem Header="Redo" Command="{Binding Develop.RedoCommand}">
             <NativeMenuItem.IsEnabled>
               <MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="IsDevelop" /><Binding Path="Develop.CanRedo" /></MultiBinding>
             </NativeMenuItem.IsEnabled>
           </NativeMenuItem>
           <NativeMenuItemSeparator />
-          <NativeMenuItem Header="Select All" Gesture="Cmd+A" Command="{Binding Library.SelectAllCommand}" IsEnabled="{Binding ShowLibraryPage}" />
+          <NativeMenuItem Header="Select All" Command="{Binding Library.SelectAllCommand}" IsEnabled="{Binding ShowLibraryPage}" />
         </NativeMenu>
       </NativeMenuItem>
       <NativeMenuItem Header="View">
