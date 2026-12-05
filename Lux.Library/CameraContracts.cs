@@ -251,6 +251,9 @@ public sealed record CameraImportFile(string Folder, string Name, long Size, str
 {
     /// <summary>The file's time on the camera: the copy gets it as its modification time.</summary>
     public DateTimeOffset? Modified { get; init; }
+    /// <summary>The camera's own JPEG of the capture beside it (<see cref="CameraCapture.PreviewFile"/>): copied beside the copy under the same
+    /// name, so the library can show it at once while the capture's own thumbnail is made; null when the camera has none.</summary>
+    public string? Preview { get; init; }
 }
 
 /// <summary>The plain-language title, detail line and subject of a camera-import job (shared by the library and any other queue that runs

@@ -6,7 +6,8 @@ namespace Lux.App.Services;
 
 /// <summary>Makes the camera page's thumbnails from the camera's preview JPEGs (1440 × 1080 to 4160 × 3120, 0.3–4 MB): decoded at a reduced
 /// scale (the JPEG decoder's own 1/2 · 1/4 · 1/8 steps), scaled to <see cref="Width"/> pixels wide, turned upright from the JPEG's orientation
-/// tag, and written as a small JPEG (≈ 20–40 KB) that the camera service keeps in the app's data folder.</summary>
+/// tag, and written as a small JPEG (≈ 20–40 KB) that the camera service keeps in the app's data folder. The library uses the same for the
+/// provisional thumbnail of a capture with the camera's JPEG beside it (<see cref="LibraryOpenOptions.ShrinkPreview"/>).</summary>
 public static class CameraPreviews
 {
     public const int Width = 480;

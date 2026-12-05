@@ -11,7 +11,9 @@ namespace Lux.Library.Core;
 /// stored in the library database with the state key of the edits they were made from; a capture with saved settings (an imported Lumen
 /// session's tone, crop / rotation, depth effect) is rendered through the export path at level 4 so that they apply. Requests on screen go
 /// first, newest first (LIFO); a request whose caller no longer waits is dropped before it starts; background batches (after a scan, after an
-/// edit) follow in order. All of it runs as one <see cref="JobKind.Thumbnail"/> job in the queue.
+/// edit) follow in order. All of it runs as one <see cref="JobKind.Thumbnail"/> job in the queue. A capture without a thumbnail of its own that has
+/// the camera's preview JPEG beside it is answered at once with a provisional one made from that JPEG (<see cref="LibraryOpenOptions.ShrinkPreview"/>;
+/// not stored), and its own is queued with the background batch: a fresh import shows its pictures in a moment instead of after seconds per photo.
 /// </summary>
 internal sealed class ThumbnailService : IDisposable
 {
@@ -71,6 +73,46 @@ internal sealed class ThumbnailService : IDisposable
         if (state == default && !_lib.Db.Read(c => c.Long(null, "SELECT count(*) FROM capture WHERE id=$i", ("$i", id)) > 0)) return Task.FromResult<ThumbnailImage?>(null);
         if (state.Missing || state.Unreadable) return Task.FromResult(stored);
         if (stored is not null) { Regenerate(new[] { id }); return Task.FromResult<ThumbnailImage?>(stored); }
+        if (cancel.IsCancellationRequested) return Task.FromCanceled<ThumbnailImage?>(cancel);
+        // the camera's preview beside the capture, looked for and read off the UI thread: shown at once, the capture's own made in the background
+        if (_lib.Options.ShrinkPreview is { } shrink)
+            return Task.Run(() => Provisional(id, shrink) is { } p ? Task.FromResult<ThumbnailImage?>(p) : Wait(id, cancel), cancel);
+        return Wait(id, cancel);
+    }
+
+    /// <summary>A provisional thumbnail made from the camera's preview JPEG beside the capture (<c>L16_00500.jpg</c> beside
+    /// <c>L16_00500.lri</c>): never stored, marked stale so that it is replaced when the capture's own is made (<see cref="MakeOne"/> raises
+    /// the change), which is queued with the background batch unless it is being made now. Null when there is no such JPEG or it cannot be read.</summary>
+    ThumbnailImage? Provisional(string id, Func<byte[], byte[]?> shrink)
+    {
+        try
+        {
+            string jpg = Path.ChangeExtension(_lib.PresentPath(id), ".jpg");
+            if (!File.Exists(jpg) || shrink(File.ReadAllBytes(jpg)) is not { } small || JpegSize(small) is not { } size) return null;
+            bool making; lock (_l) making = _inFlight.ContainsKey(id);
+            if (!making) Regenerate(new[] { id });
+            return new ThumbnailImage(id, small, ThumbnailFormat.Jpeg, size.W, size.H, File.GetLastWriteTimeUtc(jpg), IsStale: true);
+        }
+        catch (LibraryException) { return null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _lib.Trace($"preview of {id[..12]}…: {e.Message}"); return null; }
+    }
+
+    /// <summary>The pixel size in a JPEG's frame header (SOF0–SOF15, not DHT / JPG / DAC), or null when there is none before the image data.</summary>
+    static (int W, int H)? JpegSize(byte[] d)
+    {
+        for (int i = 2; i + 8 < d.Length && d[i] == 0xFF;)
+        {
+            byte m = d[i + 1];
+            if (m is >= 0xC0 and <= 0xCF and not (0xC4 or 0xC8 or 0xCC)) return ((d[i + 7] << 8) | d[i + 8], (d[i + 5] << 8) | d[i + 6]);
+            if (m == 0xDA) return null;
+            i += 2 + ((d[i + 2] << 8) | d[i + 3]);
+        }
+        return null;
+    }
+
+    /// <summary>Queue an on-screen request for the capture's thumbnail and wait for it.</summary>
+    Task<ThumbnailImage?> Wait(string id, CancellationToken cancel)
+    {
         if (cancel.IsCancellationRequested) return Task.FromCanceled<ThumbnailImage?>(cancel);
         var w = new Waiter { Tcs = new TaskCompletionSource<ThumbnailImage?>(TaskCreationOptions.RunContinuationsAsynchronously) };
         lock (_l)

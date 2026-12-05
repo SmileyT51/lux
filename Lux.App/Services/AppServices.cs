@@ -103,7 +103,7 @@ public static class CompositionRoot
         var config = AppConfig.Load(Path.Combine(appData, "lux-app.json"));
         string db = o.LibraryFile ?? config.LibraryFile ?? Path.Combine(appData, "library.luxlib");
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(db))!);
-        var lib = LuxLibrary.Open(new LibraryOpenOptions { DatabasePath = db, StartWorkers = !o.StartPaused, Log = log, DepthModelFolder = Path.Combine(appData, "models", "depth") });
+        var lib = LuxLibrary.Open(new LibraryOpenOptions { DatabasePath = db, StartWorkers = !o.StartPaused, Log = log, DepthModelFolder = Path.Combine(appData, "models", "depth"), ShrinkPreview = CameraPreviews.Shrink });
         // the camera over libgphoto2 (read-only: lists, reads previews, copies); thumbnails of its previews are kept in the app's data folder
         ICameraService camera;
         try

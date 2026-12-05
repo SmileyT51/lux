@@ -39,6 +39,11 @@ public sealed record LibraryOpenOptions
     /// <summary>The folder of the refined depth files (the depth network and its runtime); null = <c>models/depth</c> in the app's data
     /// folder (<see cref="LibraryPaths.DefaultDataFolder"/>).</summary>
     public string? DepthModelFolder { get; init; }
+    /// <summary>Makes a provisional thumbnail from the camera's own preview JPEG beside a capture (<c>L16_00500.jpg</c> beside
+    /// <c>L16_00500.lri</c>; the app decodes it, scales it to about 480 px wide, turns it upright from its orientation tag and encodes a small
+    /// JPEG, as for the Camera page). A capture without a thumbnail of its own then shows that picture at once while its own is made, instead of
+    /// an empty tile for the seconds a render takes. Null = no provisional thumbnails. Runs off the UI thread; return null for an unreadable one.</summary>
+    public Func<byte[], byte[]?>? ShrinkPreview { get; init; }
 }
 
 /// <summary>The library's per-user locations.</summary>
@@ -175,6 +180,9 @@ public interface ILibrary : IDisposable, IAsyncDisposable
     /// (newest requests first — what is on screen now) and the task completes when it is made. Cancel the token when the item scrolls out
     /// of view: a request not started yet is then dropped. A stored but out-of-date thumbnail (edits changed since) is returned at once
     /// with <see cref="ThumbnailImage.IsStale"/> set while a new one is made; listen to <see cref="CapturesChanged"/> for the update.
+    /// A capture with no thumbnail yet but the camera's preview JPEG beside it (and <see cref="LibraryOpenOptions.ShrinkPreview"/> set) gets a
+    /// provisional one made from that JPEG at once, also with <see cref="ThumbnailImage.IsStale"/> set: its own is made in the background, and
+    /// <see cref="CaptureItem.HasThumbnail"/> turns true in a <see cref="CapturesChanged"/> event when it is there. The provisional one is never stored.
     /// Null when the capture cannot be read (missing file, damaged capture).</summary>
     Task<ThumbnailImage?> GetThumbnailAsync(string captureId, CancellationToken cancel = default);
 
@@ -673,7 +681,8 @@ public sealed record Album(long Id, string Name, int CaptureCount, DateTime Crea
 /// <summary>The thumbnail of a capture: a JPEG of the capture's level-4 display render (the smallest export level, about 520 px on the long
 /// side), with its saved settings applied.</summary>
 /// <param name="Data">The encoded image (<see cref="Format"/>).</param>
-/// <param name="IsStale">The capture's edits or settings changed since it was made; a new one is on its way.</param>
+/// <param name="IsStale">The capture's edits or settings changed since it was made, or it is the provisional one made from the camera's preview
+/// JPEG beside the capture (<see cref="LibraryOpenOptions.ShrinkPreview"/>); a new one is on its way.</param>
 public sealed record ThumbnailImage(string CaptureId, byte[] Data, ThumbnailFormat Format, int Width, int Height, DateTime MadeUtc, bool IsStale);
 
 /// <summary>Encoding of <see cref="ThumbnailImage.Data"/>.</summary>

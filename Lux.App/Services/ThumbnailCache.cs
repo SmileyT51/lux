@@ -23,9 +23,11 @@ public sealed class ThumbnailCache
 
     sealed class Pending
     {
-        public required Task<Bitmap?> Task;
+        public Task<Bitmap?> Task = null!;
         public required CancellationTokenSource Cts;
         public int Waiters;
+        /// <summary>The library said a newer thumbnail is on its way (an outdated one, or the provisional one from the camera's preview).</summary>
+        public bool Stale;
     }
 
     readonly ILibrary? _lib;
@@ -90,7 +92,8 @@ public sealed class ThumbnailCache
         {
             var cts = new CancellationTokenSource();
             Requested++;
-            p = new Pending { Task = LoadAsync(id, cts.Token), Cts = cts };
+            p = new Pending { Cts = cts };
+            p.Task = LoadAsync(id, p, cts.Token);
             _pending[id] = p;
             _ = p.Task.ContinueWith(t => Dispatcher.UIThread.Post(() => Complete(id, p, t)), TaskScheduler.Default);
         }
@@ -127,7 +130,8 @@ public sealed class ThumbnailCache
         Delivered++;
         if (_entries.TryGetValue(id, out var old)) Drop(old);
         var size = bmp.PixelSize;
-        var e = new Entry { Id = id, Bitmap = bmp, Bytes = (long)size.Width * size.Height * 4 };
+        // a stale one stays stale, so that it is asked for again even if the change that replaces it came before it arrived
+        var e = new Entry { Id = id, Bitmap = bmp, Bytes = (long)size.Width * size.Height * 4, Stale = p.Stale };
         e.Node = _lru.AddFirst(e);
         _entries[id] = e;
         _bytes += e.Bytes;
@@ -142,7 +146,7 @@ public sealed class ThumbnailCache
         _bytes -= e.Bytes;
     }
 
-    async Task<Bitmap?> LoadAsync(string id, CancellationToken cancel)
+    async Task<Bitmap?> LoadAsync(string id, Pending p, CancellationToken cancel)
     {
         if (_loader is { } loader)
         {
@@ -157,6 +161,7 @@ public sealed class ThumbnailCache
         }
         var thumb = await _lib!.GetThumbnailAsync(id, cancel).ConfigureAwait(false);
         if (thumb == null) return null;
+        p.Stale = thumb.IsStale;
         cancel.ThrowIfCancellationRequested();
         return await Task.Run(() =>
         {

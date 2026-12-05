@@ -754,7 +754,7 @@ public sealed class CameraService : ICameraService, ICameraImporter
         var request = new CameraImportJobRequest(Path.GetFullPath(options.Destination))
         {
             Files = captures.OrderBy(c => c.Modified ?? DateTimeOffset.MaxValue).ThenBy(c => c.FileName, StringComparer.OrdinalIgnoreCase)
-                            .Select(c => new CameraImportFile(c.Folder, c.FileName, c.Size, c.Day is null ? null : DayKey(c)) { Modified = c.Modified }).ToList(),
+                            .Select(c => new CameraImportFile(c.Folder, c.FileName, c.Size, c.Day is null ? null : DayKey(c)) { Modified = c.Modified, Preview = c.PreviewFile }).ToList(),
             OneFolderPerDay = options.OneFolderPerDay, After = options.After, CameraSerial = Current(), CameraName = name,
         };
         long id = _lib.Jobs.Enqueue(request);
@@ -866,6 +866,7 @@ public sealed class CameraService : ICameraService, ICameraImporter
                 if (skip)
                 {
                     skipped++; files.Add(dest);
+                    await CopyPreviewAsync(f, dest, cancel).ConfigureAwait(false);
                     job.Report(total <= 0 ? 1 : done / (double)total, $"{stem} is already there");
                     SaveLast(summary with { Copied = copied, Skipped = skipped, Files = files.ToList() });
                     continue;
@@ -892,6 +893,7 @@ public sealed class CameraService : ICameraService, ICameraImporter
                 if (f.Modified is { } camTime) { try { File.SetLastWriteTimeUtc(dest, camTime.UtcDateTime); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
                 copied++; files.Add(dest);
                 done += Math.Max(0, f.Size);
+                await CopyPreviewAsync(f, dest, cancel).ConfigureAwait(false);
                 SaveLast(summary with { Copied = copied, Skipped = skipped, Files = files.ToList() });
             }
             job.Items(plan.Count, plan.Count);
@@ -952,6 +954,27 @@ public sealed class CameraService : ICameraService, ICameraImporter
             lock (_gate) _importJobs.Remove(job.JobId);
             RaiseStatus();
         }
+    }
+
+    /// <summary>Copies the camera's preview JPEG of a capture beside its copy, under the copy's name (<c>L16_00500-2.jpg</c> beside
+    /// <c>L16_00500-2.lri</c>), so the library shows it at once while the capture's own thumbnail is made. Like the capture, it arrives as a
+    /// <c>.part</c> file renamed when complete. A JPEG already there (an earlier import, or a picture of the user's own) is kept as it is. The
+    /// preview is a convenience: when the camera has none or it cannot be read, the import goes on without it.</summary>
+    async Task CopyPreviewAsync(CameraImportFile f, string dest, CancellationToken cancel)
+    {
+        if (f.Preview is null) return;
+        string jpg = Path.ChangeExtension(dest, ".jpg");
+        if (File.Exists(jpg)) return;
+        try
+        {
+            await _worker.Run(PrioCopy, t =>
+            {
+                if (_dev is not { } dev) return;
+                MtpPuller.PullOne(dev, new MtpItem(f.Folder, f.Preview, 0, null), jpg, false, null, t);
+                if (f.Modified is { } camTime) File.SetLastWriteTimeUtc(jpg, camTime.UtcDateTime);
+            }, cancel).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is MtpException or IOException or UnauthorizedAccessException or NotSupportedException) { Log($"preview {f.Preview}: {e.Message}"); }
     }
 
     static string Photos(int n) => n == 1 ? "1 photo" : $"{n.ToString(CultureInfo.InvariantCulture)} photos";
