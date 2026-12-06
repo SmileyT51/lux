@@ -2,31 +2,37 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--
     Studio design tokens. Every color, face, size and radius the app uses is defined here
-    once; views and control themes refer to these keys only. To swap the faces (Archivo / JetBrains Mono), change
+    once; views and control themes refer to these keys only. To swap the faces (Inter / JetBrains Mono), change
     LuxTextFont / LuxMonoFont.
   -->
 
   <!-- Colors -->
-  <Color x:Key="LuxGroundColor">#404040</Color>        <!-- page ground, active tab -->
-  <Color x:Key="LuxPanelColor">#3a3a3a</Color>         <!-- side panels, toolbars, cards -->
-  <Color x:Key="LuxBarColor">#333333</Color>           <!-- header, status bar, notes, table head -->
-  <Color x:Key="LuxLineDarkColor">#262626</Color>      <!-- separators, fields, badges, selected tree row -->
-  <Color x:Key="LuxLineMidColor">#555555</Color>       <!-- field borders, segmented outline, progress track -->
-  <Color x:Key="LuxLineLightColor">#6a6a6a</Color>     <!-- button outlines, dialog border -->
-  <Color x:Key="LuxTextColor">#f2f2f2</Color>
-  <Color x:Key="LuxTextSecondaryColor">#d6d6d6</Color>
-  <Color x:Key="LuxTextDisabledColor">#a8a8a8</Color>
-  <Color x:Key="LuxAccentColor">#a9dcff</Color>
-  <Color x:Key="LuxAccentHoverColor">#d3edff</Color>
-  <Color x:Key="LuxOnAccentColor">#1c1c1c</Color>
-  <Color x:Key="LuxSelectionColor">#2b3a44</Color>
-  <Color x:Key="LuxWarningColor">#f0b47a</Color>
-  <Color x:Key="LuxWarningGroundColor">#4a4033</Color>
-  <Color x:Key="LuxSuccessColor">#8fd6a3</Color>
-  <Color x:Key="LuxScrimColor">#B3202020</Color>       <!-- behind a dialog -->
-  <Color x:Key="LuxPlaceholderColor">#4c4c4c</Color>   <!-- a thumbnail not loaded yet -->
-  <Color x:Key="LuxHoverColor">#14FFFFFF</Color>
-  <Color x:Key="LuxPressedColor">#26FFFFFF</Color>
+  <Color x:Key="LuxGroundColor">#0B0C0E</Color>        <!-- page ground, active tab -->
+  <Color x:Key="LuxPanelColor">#111316</Color>         <!-- side panels, toolbars -->
+  <Color x:Key="LuxBarColor">#111316</Color>           <!-- header, status bar, table head -->
+  <Color x:Key="LuxLineDarkColor">#1C1E22</Color>      <!-- hairlines (~6 % white, opaque so it also works as a dark fill) -->
+  <Color x:Key="LuxLineMidColor">#2A2E35</Color>       <!-- field borders, segmented outline, progress track -->
+  <Color x:Key="LuxLineLightColor">#3A3F47</Color>     <!-- button outlines, dialog border -->
+  <Color x:Key="LuxTextColor">#F4F5F7</Color>
+  <Color x:Key="LuxTextSecondaryColor">#A3A8B3</Color>
+  <Color x:Key="LuxTextDisabledColor">#5C626D</Color>
+  <Color x:Key="LuxAccentColor">#A9DCFF</Color>
+  <Color x:Key="LuxAccentHoverColor">#D3EDFF</Color>
+  <Color x:Key="LuxOnAccentColor">#0E1A22</Color>
+  <Color x:Key="LuxSelectionColor">#1E2A33</Color>
+  <Color x:Key="LuxWarningColor">#F0B47A</Color>
+  <Color x:Key="LuxWarningGroundColor">#2A2219</Color>
+  <Color x:Key="LuxSuccessColor">#8FD6A3</Color>
+  <Color x:Key="LuxScrimColor">#B80B0C0E</Color>       <!-- behind a dialog -->
+  <Color x:Key="LuxPlaceholderColor">#1F2227</Color>   <!-- a thumbnail not loaded yet -->
+  <Color x:Key="LuxSidebarColor">#111316</Color>       <!-- sidebar -->
+  <Color x:Key="LuxCardColor">#17191D</Color>          <!-- cards, fields, segmented tracks -->
+  <Color x:Key="LuxRaisedColor">#1F2227</Color>        <!-- secondary buttons, selected nav item -->
+  <Color x:Key="LuxRaisedHighColor">#2A2E35</Color>    <!-- selected segment, pressed -->
+  <Color x:Key="LuxTextMutedColor">#7D8390</Color>     <!-- tertiary text, info glyph -->
+  <Color x:Key="LuxTooltipColor">#22252B</Color>
+  <Color x:Key="LuxHoverColor">#0DFFFFFF</Color>
+  <Color x:Key="LuxPressedColor">#1AFFFFFF</Color>
 
   <SolidColorBrush x:Key="LuxGround" Color="{StaticResource LuxGroundColor}" />
   <SolidColorBrush x:Key="LuxPanel" Color="{StaticResource LuxPanelColor}" />
@@ -46,30 +52,41 @@
   <SolidColorBrush x:Key="LuxSuccess" Color="{StaticResource LuxSuccessColor}" />
   <SolidColorBrush x:Key="LuxScrim" Color="{StaticResource LuxScrimColor}" />
   <SolidColorBrush x:Key="LuxPlaceholder" Color="{StaticResource LuxPlaceholderColor}" />
+  <SolidColorBrush x:Key="LuxSidebar" Color="{StaticResource LuxSidebarColor}" />
+  <SolidColorBrush x:Key="LuxCard" Color="{StaticResource LuxCardColor}" />
+  <SolidColorBrush x:Key="LuxRaised" Color="{StaticResource LuxRaisedColor}" />
+  <SolidColorBrush x:Key="LuxRaisedHigh" Color="{StaticResource LuxRaisedHighColor}" />
+  <SolidColorBrush x:Key="LuxTextMuted" Color="{StaticResource LuxTextMutedColor}" />
+  <SolidColorBrush x:Key="LuxTooltip" Color="{StaticResource LuxTooltipColor}" />
+  <SolidColorBrush x:Key="LuxHairline" Color="#0FFFFFFF" />
+  <SolidColorBrush x:Key="LuxFieldBorder" Color="#17FFFFFF" />
   <SolidColorBrush x:Key="LuxHover" Color="{StaticResource LuxHoverColor}" />
   <SolidColorBrush x:Key="LuxPressed" Color="{StaticResource LuxPressedColor}" />
 
-  <!-- Faces (bundled, Assets/Fonts, SIL OFL 1.1): Archivo for text (400 / 500 / 600 / 700 as static files), JetBrains Mono for names and
-       numbers (400 / 500 / 700). The bundled face comes first, so no text layout searches for a missing font; Inter (bundled with
-       Avalonia) and the platform's fallback cover characters the faces lack (stars, arrows). -->
-  <FontFamily x:Key="LuxTextFont">avares://lux-app/Assets/Fonts#Archivo, fonts:Inter#Inter</FontFamily>
+  <!-- Faces: Inter (bundled with Avalonia) for text; JetBrains Mono (bundled, Assets/Fonts, SIL OFL 1.1) for names and numbers.
+       Archivo stays as text fallback; Inter and the platform's fallback cover characters the faces lack (stars, arrows). -->
+  <FontFamily x:Key="LuxTextFont">fonts:Inter#Inter, avares://lux-app/Assets/Fonts#Archivo</FontFamily>
   <FontFamily x:Key="LuxMonoFont">avares://lux-app/Assets/Fonts#JetBrains Mono, fonts:Inter#Inter</FontFamily>
 
   <!-- Type scale -->
-  <x:Double x:Key="LuxFontSize">13</x:Double>
-  <x:Double x:Key="LuxFontSizeSmall">12</x:Double>
-  <x:Double x:Key="LuxFontSizeTiny">11</x:Double>
-  <x:Double x:Key="LuxFontSizeLarge">15</x:Double>
-  <x:Double x:Key="LuxFontSizeHeading">16</x:Double>
-  <x:Double x:Key="LuxFontSizeDialogTitle">17</x:Double>
-  <x:Double x:Key="LuxFontSizeTitle">22</x:Double>
+  <x:Double x:Key="LuxFontSize">14</x:Double>
+  <x:Double x:Key="LuxFontSizeSmall">13</x:Double>
+  <x:Double x:Key="LuxFontSizeTiny">12</x:Double>
+  <x:Double x:Key="LuxFontSizeLarge">16</x:Double>
+  <x:Double x:Key="LuxFontSizeHeading">17</x:Double>
+  <x:Double x:Key="LuxFontSizeDialogTitle">18</x:Double>
+  <x:Double x:Key="LuxFontSizeTitle">26</x:Double>
 
   <!-- Metrics -->
   <x:Double x:Key="LuxControlHeight">44</x:Double>
-  <x:Double x:Key="LuxFieldHeight">32</x:Double>
+  <x:Double x:Key="LuxFieldHeight">36</x:Double>
+  <x:Double x:Key="LuxNavHeight">44</x:Double>
   <x:Double x:Key="LuxToolbarHeight">52</x:Double>
   <x:Double x:Key="LuxStatusHeight">32</x:Double>
-  <CornerRadius x:Key="LuxRadius">2</CornerRadius>
+  <CornerRadius x:Key="LuxRadius">10</CornerRadius>
+  <CornerRadius x:Key="LuxRadiusSmall">6</CornerRadius>
+  <CornerRadius x:Key="LuxRadiusCard">14</CornerRadius>
+  <CornerRadius x:Key="LuxRadiusPill">999</CornerRadius>
   <x:Double x:Key="LuxTreeWidth">230</x:Double>
   <x:Double x:Key="LuxDetailsWidth">280</x:Double>
   <x:Double x:Key="LuxSidePanelWidth">460</x:Double>

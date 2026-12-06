@@ -348,8 +348,8 @@ public sealed class StorageQualityTests
         Assert.True(Avalonia.Application.Current!.TryGetResource("LuxMonoFont", null, out mono));
         var cases = new (Avalonia.Media.FontFamily Family, Avalonia.Media.FontWeight Weight, string Name)[]
         {
-            ((Avalonia.Media.FontFamily)text!, Avalonia.Media.FontWeight.Normal, "Archivo"), ((Avalonia.Media.FontFamily)text!, Avalonia.Media.FontWeight.Medium, "Archivo"),
-            ((Avalonia.Media.FontFamily)text!, Avalonia.Media.FontWeight.SemiBold, "Archivo"), ((Avalonia.Media.FontFamily)mono!, Avalonia.Media.FontWeight.Normal, "JetBrains Mono"),
+            ((Avalonia.Media.FontFamily)text!, Avalonia.Media.FontWeight.Normal, "Inter"), ((Avalonia.Media.FontFamily)text!, Avalonia.Media.FontWeight.Medium, "Inter"),
+            ((Avalonia.Media.FontFamily)text!, Avalonia.Media.FontWeight.SemiBold, "Inter"), ((Avalonia.Media.FontFamily)mono!, Avalonia.Media.FontWeight.Normal, "JetBrains Mono"),
             ((Avalonia.Media.FontFamily)mono!, Avalonia.Media.FontWeight.Medium, "JetBrains Mono"),
         };
         foreach (var (family, weight, name) in cases)

@@ -4,8 +4,8 @@
     The controls Lux keeps from the Fluent theme (text field, select, slider, scroll bar, menus, tooltips) re-colored
     with the Studio tokens. Application resources are searched before the theme's, so these keys win.
   -->
-  <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
-  <CornerRadius x:Key="OverlayCornerRadius">2</CornerRadius>
+  <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
   <Color x:Key="SystemAccentColor">#a9dcff</Color>
   <Color x:Key="SystemAccentColorLight1">#c4e7ff</Color>
   <Color x:Key="SystemAccentColorLight2">#d3edff</Color>
@@ -26,110 +26,116 @@
   <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="LuxText" />
   <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="LuxText" />
   <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="LuxTextDisabled" />
-  <StaticResource x:Key="TextControlBackground" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="LuxBar" />
-  <StaticResource x:Key="TextControlBorderBrush" ResourceKey="LuxLineMid" />
-  <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="LuxLineLight" />
+  <StaticResource x:Key="TextControlBackground" ResourceKey="LuxCard" />
+  <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="LuxCard" />
+  <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="LuxCard" />
+  <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="LuxPanel" />
+  <StaticResource x:Key="TextControlBorderBrush" ResourceKey="LuxFieldBorder" />
+  <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="LuxLineMid" />
   <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="LuxAccent" />
-  <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="LuxLineMid" />
-  <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="LuxTextDisabled" />
-  <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="LuxTextDisabled" />
-  <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="LuxTextDisabled" />
+  <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="LuxHairline" />
+  <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="LuxTextMuted" />
+  <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="LuxTextMuted" />
+  <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="LuxTextMuted" />
   <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="LuxTextDisabled" />
   <StaticResource x:Key="TextControlButtonForeground" ResourceKey="LuxTextSecondary" />
   <StaticResource x:Key="TextControlButtonForegroundPointerOver" ResourceKey="LuxText" />
   <StaticResource x:Key="TextControlButtonBackgroundPointerOver" ResourceKey="LuxHover" />
   <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
-  <Color x:Key="TextControlSelectionHighlightColor">#4f7a96</Color>
+  <Color x:Key="TextControlSelectionHighlightColor">#3D6A8A</Color>
   <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
   <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
-  <Thickness x:Key="TextControlThemePadding">10,6,8,6</Thickness>
-  <x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
+  <Thickness x:Key="TextControlThemePadding">12,7,10,7</Thickness>
+  <x:Double x:Key="TextControlThemeMinHeight">36</x:Double>
 
   <!-- Select -->
-  <StaticResource x:Key="ComboBoxBackground" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="LuxBar" />
-  <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="LuxLineMid" />
-  <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="LuxLineLight" />
+  <StaticResource x:Key="ComboBoxBackground" ResourceKey="LuxCard" />
+  <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="LuxCard" />
+  <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="LuxCard" />
+  <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="LuxCard" />
+  <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="LuxPanel" />
+  <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="LuxFieldBorder" />
+  <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="LuxLineMid" />
   <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="LuxAccent" />
-  <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="LuxLineMid" />
+  <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="LuxHairline" />
   <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="LuxAccent" />
-  <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="LuxLineMid" />
+  <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="LuxFieldBorder" />
   <StaticResource x:Key="ComboBoxForeground" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="LuxTextDisabled" />
-  <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="LuxTextDisabled" />
+  <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="LuxTextMuted" />
   <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="LuxTextSecondary" />
   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="LuxTextDisabled" />
-  <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="LuxBar" />
-  <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="LuxLineLight" />
+  <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="LuxTooltip" />
+  <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="LuxFieldBorder" />
   <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="LuxText" />
   <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="LuxText" />
-  <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="LuxGround" />
-  <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="LuxLineDark" />
+  <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="LuxRaisedHigh" />
+  <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="LuxRaisedHigh" />
   <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="LuxSelection" />
   <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="LuxSelection" />
   <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="LuxSelection" />
   <x:Double x:Key="ComboBoxMinHeight">44</x:Double>
   <Thickness x:Key="ComboBoxPadding">10,0,8,0</Thickness>
-  <Thickness x:Key="ComboBoxItemThemePadding">12,12,12,12</Thickness>
+  <Thickness x:Key="ComboBoxItemThemePadding">12,11,12,11</Thickness>
 
   <!-- Slider -->
-  <StaticResource x:Key="SliderTrackFill" ResourceKey="LuxLineMid" />
-  <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="LuxLineLight" />
-  <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="LuxLineLight" />
-  <StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="LuxLineMid" />
+  <StaticResource x:Key="SliderTrackFill" ResourceKey="LuxRaisedHigh" />
+  <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="LuxRaisedHigh" />
+  <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="LuxRaisedHigh" />
+  <StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="LuxRaised" />
   <StaticResource x:Key="SliderTrackValueFill" ResourceKey="LuxAccent" />
   <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="LuxAccentHover" />
   <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="LuxAccentHover" />
   <StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="LuxLineLight" />
-  <StaticResource x:Key="SliderThumbBackground" ResourceKey="LuxAccent" />
+  <StaticResource x:Key="SliderThumbBackground" ResourceKey="LuxText" />
   <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="LuxAccentHover" />
   <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="LuxAccentHover" />
   <StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="LuxLineLight" />
+  <x:Double x:Key="SliderHorizontalThumbWidth">16</x:Double>
+  <x:Double x:Key="SliderHorizontalThumbHeight">16</x:Double>
+  <x:Double x:Key="SliderVerticalThumbWidth">16</x:Double>
+  <x:Double x:Key="SliderVerticalThumbHeight">16</x:Double>
+  <CornerRadius x:Key="SliderThumbCornerRadius">8</CornerRadius>
   <SolidColorBrush x:Key="SliderContainerBackground" Color="Transparent" />
   <SolidColorBrush x:Key="SliderContainerBackgroundPointerOver" Color="Transparent" />
   <SolidColorBrush x:Key="SliderContainerBackgroundPressed" Color="Transparent" />
 
   <!-- Scroll bar -->
-  <Color x:Key="ScrollBarThumbBackgroundColor">#8a8a8a</Color>
-  <Color x:Key="ScrollBarPanningThumbBackgroundColor">#8a8a8a</Color>
+  <Color x:Key="ScrollBarThumbBackgroundColor">#4A505A</Color>
+  <Color x:Key="ScrollBarPanningThumbBackgroundColor">#4A505A</Color>
   <StaticResource x:Key="ScrollBarThumbFillPointerOver" ResourceKey="LuxTextSecondary" />
   <StaticResource x:Key="ScrollBarThumbFillPressed" ResourceKey="LuxText" />
-  <StaticResource x:Key="ScrollBarTrackFill" ResourceKey="LuxBar" />
-  <StaticResource x:Key="ScrollBarTrackFillPointerOver" ResourceKey="LuxBar" />
+  <StaticResource x:Key="ScrollBarTrackFill" ResourceKey="LuxPanel" />
+  <StaticResource x:Key="ScrollBarTrackFillPointerOver" ResourceKey="LuxPanel" />
   <StaticResource x:Key="ScrollBarButtonArrowForeground" ResourceKey="LuxTextSecondary" />
   <StaticResource x:Key="ScrollBarButtonArrowForegroundPointerOver" ResourceKey="LuxText" />
 
   <!-- Menus -->
-  <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="LuxBar" />
-  <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="LuxLineLight" />
+  <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="LuxTooltip" />
+  <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="LuxFieldBorder" />
   <StaticResource x:Key="MenuFlyoutItemForeground" ResourceKey="LuxText" />
   <StaticResource x:Key="MenuFlyoutItemForegroundPointerOver" ResourceKey="LuxText" />
   <StaticResource x:Key="MenuFlyoutItemForegroundPressed" ResourceKey="LuxText" />
   <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="LuxTextDisabled" />
-  <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="LuxGround" />
-  <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="LuxLineDark" />
+  <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="LuxRaisedHigh" />
+  <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="LuxRaisedHigh" />
   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="LuxTextSecondary" />
   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="LuxTextSecondary" />
   <Thickness x:Key="MenuFlyoutItemThemePadding">12,10,12,10</Thickness>
   <Thickness x:Key="MenuFlyoutItemThemePaddingNarrow">12,10,12,10</Thickness>
 
   <!-- Tooltip -->
-  <StaticResource x:Key="ToolTipBackground" ResourceKey="LuxLineDark" />
-  <StaticResource x:Key="ToolTipForeground" ResourceKey="LuxText" />
-  <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="LuxLineLight" />
+  <StaticResource x:Key="ToolTipBackground" ResourceKey="LuxTooltip" />
+  <SolidColorBrush x:Key="ToolTipForeground" Color="#C9CDD5" />
+  <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="LuxFieldBorder" />
+  <x:Double x:Key="ToolTipContentMaxWidth">260</x:Double>
   <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
 </ResourceDictionary>

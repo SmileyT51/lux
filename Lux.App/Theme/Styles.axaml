@@ -3,9 +3,9 @@
   <!--
     Studio styles: typography classes and the surfaces (bars, panels, cards, notes, badges, dialogs).
 
-    TextBlock classes: .secondary .disabled .mono .small .tiny .large .heading .title .dialogtitle .strong .medium
+    TextBlock classes: .secondary .muted .disabled .mono .small .tiny .large .heading .title .dialogtitle .strong .medium
                        .accent .warning .success
-    Border classes:    .header .toolbar .selectionbar .statusbar .panel .sidepanel .card .note .warningbox
+    Border classes:    .header .toolbar .selectionbar .statusbar .panel .sidebar .sidepanel .card .note .warningbox
                        .badge .dialog .rule
   -->
 
@@ -22,10 +22,13 @@
   <Style Selector="TextBlock.wrap, SelectableTextBlock.wrap">
     <Setter Property="TextWrapping" Value="Wrap" />
     <Setter Property="TextTrimming" Value="None" />
-    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="LineHeight" Value="21" />
   </Style>
   <Style Selector="TextBlock.secondary">
     <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource LuxTextMuted}" />
   </Style>
   <Style Selector="TextBlock.disabled">
     <Setter Property="Foreground" Value="{DynamicResource LuxTextDisabled}" />
@@ -118,6 +121,18 @@
   <Style Selector="Border.panel">
     <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
   </Style>
+  <Style Selector="Border.sidebar">
+    <Setter Property="Background" Value="{DynamicResource LuxSidebar}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineDark}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+  </Style>
+  <!-- nav items: the icon follows the label colour -->
+  <Style Selector="Button.nav Path.icon, ToggleButton.nav Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource LuxTextSecondary}" />
+  </Style>
+  <Style Selector="Button.nav.selected Path.icon, ToggleButton.nav:checked Path.icon, Button.nav:pointerover Path.icon, ToggleButton.nav:pointerover Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource LuxText}" />
+  </Style>
   <Style Selector="Border.tree">
     <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LuxLineDark}" />
@@ -129,17 +144,19 @@
     <Setter Property="BorderThickness" Value="1,0,0,0" />
   </Style>
   <Style Selector="Border.card">
-    <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineLight}" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxHairline}" />
     <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusCard}" />
     <Setter Property="Padding" Value="16" />
   </Style>
   <Style Selector="Border.card.primary">
     <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
   </Style>
   <Style Selector="Border.note">
-    <Setter Property="Background" Value="{DynamicResource LuxBar}" />
-    <Setter Property="Padding" Value="10" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
+    <Setter Property="Padding" Value="12" />
   </Style>
   <Style Selector="Border.note TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
@@ -148,11 +165,13 @@
     <Setter Property="Background" Value="{DynamicResource LuxWarningGround}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LuxWarning}" />
     <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
     <Setter Property="Padding" Value="12" />
   </Style>
   <Style Selector="Border.badge">
-    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
-    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusSmall}" />
+    <Setter Property="Padding" Value="6,1" />
   </Style>
   <Style Selector="Border.badge TextBlock">
     <Setter Property="FontSize" Value="{DynamicResource LuxFontSizeTiny}" />
@@ -164,16 +183,18 @@
     <Setter Property="Foreground" Value="{DynamicResource LuxWarning}" />
   </Style>
   <Style Selector="Border.dialog">
-    <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineLight}" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxFieldBorder}" />
     <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusCard}" />
+    <Setter Property="BoxShadow" Value="0 16 48 0 #80000000" />
   </Style>
   <Style Selector="Border.rule">
-    <Setter Property="Background" Value="{DynamicResource LuxLineMid}" />
+    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
     <Setter Property="Height" Value="1" />
   </Style>
   <Style Selector="Border.groupline">
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineMid}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineDark}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="Padding" Value="0,0,0,6" />
   </Style>
@@ -182,7 +203,7 @@
   <Style Selector="Border.cell">
     <Setter Property="Padding" Value="4" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="Background" Value="Transparent" />
   </Style>
@@ -194,9 +215,9 @@
     <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
   </Style>
   <Style Selector="Border.card2">
-    <Setter Property="Background" Value="{DynamicResource LuxBar}" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
     <Setter Property="BorderThickness" Value="2" />
-    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
   <Style Selector="Border.card2:pointerover">
@@ -207,7 +228,7 @@
   </Style>
   <Style Selector="Border.listrow">
     <Setter Property="BorderThickness" Value="0,1,0,0" />
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxBar}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineDark}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Height" Value="48" />
   </Style>
@@ -285,10 +306,11 @@
     <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
   </Style>
   <Style Selector="Border.job">
-    <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineMid}" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxHairline}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="8" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
+    <Setter Property="Padding" Value="10" />
   </Style>
   <Style Selector="Border.job.running">
     <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
@@ -302,10 +324,11 @@
   </Style>
   <Style Selector="Border.job.inbatch">
     <Setter Property="Margin" Value="32,0,0,6" />
-    <Setter Property="Background" Value="{DynamicResource LuxBar}" />
+    <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
   </Style>
   <Style Selector="Border.section">
-    <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusCard}" />
     <Setter Property="Padding" Value="16" />
   </Style>
 
@@ -328,8 +351,17 @@
     <Setter Property="FontFamily" Value="{DynamicResource LuxTextFont}" />
     <Setter Property="FontSize" Value="{DynamicResource LuxFontSize}" />
   </Style>
+  <!-- ShowDelay stays at Avalonia's default of 400 ms; the .info marker shortens it -->
   <Style Selector="ToolTip">
     <Setter Property="FontFamily" Value="{DynamicResource LuxTextFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#C9CDD5" />
+    <Setter Property="Background" Value="{DynamicResource LuxTooltip}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxFieldBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
+    <Setter Property="Padding" Value="10,7,10,8" />
+    <Setter Property="MaxWidth" Value="260" />
   </Style>
   <Style Selector="Slider">
     <Setter Property="MinHeight" Value="{DynamicResource LuxControlHeight}" />
@@ -378,20 +410,23 @@
     <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
   </Style>
   <Style Selector="Border.picturebadge">
-    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+    <Setter Property="Background" Value="#E6111316" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusSmall}" />
     <Setter Property="Padding" Value="6,2" />
   </Style>
   <Style Selector="Border.picturebadge TextBlock">
     <Setter Property="FontSize" Value="{DynamicResource LuxFontSizeSmall}" />
   </Style>
   <Style Selector="Button.toolrow">
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Padding" Value="10,0" />
   </Style>
   <Style Selector="Button.toolrow.active">
-    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+    <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
   </Style>
   <Style Selector="Button.historyrow">
     <Setter Property="Padding" Value="10,0" />
@@ -427,6 +462,9 @@
   </Style>
   <Style Selector="TextBlock.adjlabel">
     <Setter Property="VerticalAlignment" Value="Center" />
+    <!-- the Develop rows give two-word names a 14 px line, shorter than Inter's descent: one size smaller, and room below for g / y / p -->
+    <Setter Property="FontSize" Value="{DynamicResource LuxFontSizeSmall}" />
+    <Setter Property="Padding" Value="0,0,0,2" />
     <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="TextBlock.adjlabel.moved">
@@ -445,6 +483,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusSmall}" />
     <Setter Property="MinWidth" Value="0" />
   </Style>
   <Style Selector="TextBox.valuefield /template/ Border#PART_BorderElement">
@@ -453,18 +492,18 @@
     <Setter Property="MinHeight" Value="26" />
   </Style>
   <Style Selector="TextBox.valuefield:pointerover /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineMid}" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxFieldBorder}" />
   </Style>
   <Style Selector="TextBox.valuefield:focus /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+    <Setter Property="Background" Value="{DynamicResource LuxCard}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
   </Style>
   <Style Selector="TextBox.valuefield.error /template/ Border#PART_BorderElement">
     <Setter Property="BorderBrush" Value="{DynamicResource LuxWarning}" />
   </Style>
   <Style Selector="Button.star">
-    <Setter Property="Foreground" Value="{DynamicResource LuxLineLight}" />
+    <Setter Property="Foreground" Value="{DynamicResource LuxTextDisabled}" />
     <Setter Property="FontSize" Value="15" />
   </Style>
   <Style Selector="Button.star.on">
@@ -474,7 +513,7 @@
     <Setter Property="Foreground" Value="{DynamicResource LuxAccentHover}" />
   </Style>
   <Style Selector="Button.accent.selected">
-    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+    <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
   </Style>
   <!-- the quality selector's "kept on disk" tick: a drawn check mark, no font needed -->
   <Style Selector="Path.kepttick">
@@ -543,15 +582,16 @@
     <Setter Property="Opacity" Value="0.45" />
   </Style>
   <Style Selector="Border.hintbadge">
-    <Setter Property="Background" Value="#E6262626" />
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxLineLight}" />
+    <Setter Property="Background" Value="#F022252B" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxFieldBorder}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
     <Setter Property="Padding" Value="12,8" />
   </Style>
   <Style Selector="Button.picking">
-    <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+    <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
   </Style>
   <Style Selector="TextBox.targetfield">
     <Setter Property="MinHeight" Value="32" />

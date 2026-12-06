@@ -20,8 +20,8 @@ public sealed class FontDiagnostics(ITestOutputHelper output)
     public void Every_character_the_app_uses_is_in_a_bundled_face()
     {
         var token = Assert.IsType<FontFamily>(Application.Current!.FindResource("LuxTextFont"));
-        Assert.Equal(new[] { "Archivo", "Inter" }, token.FamilyNames.ToArray());
-        var chain = new[] { new FontFamily("avares://lux-app/Assets/Fonts#Archivo"), new FontFamily("fonts:Inter#Inter") };
+        Assert.Equal(new[] { "Inter", "Archivo" }, token.FamilyNames.ToArray());
+        var chain = new[] { new FontFamily("fonts:Inter#Inter"), new FontFamily("avares://lux-app/Assets/Fonts#Archivo") };
         var missing = UsedChars.Where(c => !chain.Any(f => FontManager.Current.TryGetGlyphTypeface(new Typeface(f), out var gt) && gt.TryGetGlyph(c, out _)))
             .Select(c => $"U+{(int)c:X4} {c}").ToArray();
         Assert.Empty(missing);

@@ -4,10 +4,11 @@
     Control themes Lux owns outright (buttons, toggles, check boxes, progress bars). Variants are classes:
 
     Button / ToggleButton
-      (none)     outline #6a6a6a          .primary   accent fill, dark text      .accent   accent outline
-      .link      accent text, no frame    .ghost     secondary text, no frame    .tab      header tab (.selected / :checked)
-      .seg       segmented switch item    .chip      filter chip (:checked)      .tree     folder-tree row (.selected, .heading)
-      .row       plain full-width row     .small     32 px high (dense places only)
+      (none)     raised fill, no frame    .secondary same, by name                .primary  accent fill, on-accent text
+      .accent    raised + accent outline  .link      accent text, no frame       .ghost    secondary text, no frame
+      .tab       header tab (.selected)   .seg       segmented item (.selected)  .chip     pill toggle (.on / :checked)
+      .tree      folder-tree row          .nav       sidebar item (.selected / :checked)
+      .row       plain full-width row     .small     32 px high (dense places)   .info     14 px "i" marker for a tooltip
     ProgressBar  .done (success)  .failed (warning)
   -->
 
@@ -16,12 +17,13 @@
     <Style Selector="^:focus-visible /template/ Border#PART_Focus">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
     <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LuxLineLight}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
-    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="MinHeight" Value="{DynamicResource LuxControlHeight}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -60,17 +62,25 @@
       <Setter Property="Foreground" Value="{DynamicResource LuxTextDisabled}" />
       <Setter Property="BorderBrush" Value="{DynamicResource LuxLineMid}" />
     </Style>
+    <Style Selector="^:disabled /template/ Border#PART_Border">
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
 
     <Style Selector="^.small">
       <Setter Property="MinHeight" Value="32" />
-      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="^.secondary">
+      <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
+      <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="^.primary">
       <Setter Property="Background" Value="{DynamicResource LuxAccent}" />
       <Setter Property="Foreground" Value="{DynamicResource LuxOnAccent}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Padding" Value="18,0" />
+      <Setter Property="Padding" Value="20,0" />
     </Style>
     <Style Selector="^.primary:pointerover">
       <Setter Property="Background" Value="{DynamicResource LuxAccentHover}" />
@@ -82,16 +92,18 @@
       <Setter Property="Background" Value="#1A000000" />
     </Style>
     <Style Selector="^.primary:disabled">
-      <Setter Property="Background" Value="{DynamicResource LuxLineMid}" />
+      <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
       <Setter Property="Foreground" Value="{DynamicResource LuxTextDisabled}" />
     </Style>
     <Style Selector="^.accent">
       <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="^.accent:disabled">
       <Setter Property="BorderBrush" Value="{DynamicResource LuxLineMid}" />
     </Style>
     <Style Selector="^.link">
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Foreground" Value="{DynamicResource LuxAccent}" />
       <Setter Property="Padding" Value="8,0" />
@@ -103,6 +115,7 @@
       <Setter Property="Foreground" Value="{DynamicResource LuxTextDisabled}" />
     </Style>
     <Style Selector="^.ghost">
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
       <Setter Property="Padding" Value="8,0" />
@@ -111,13 +124,13 @@
       <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
     </Style>
     <Style Selector="^.tab">
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
       <Setter Property="Padding" Value="14,0" />
       <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
     </Style>
     <Style Selector="^.tab.selected">
-      <Setter Property="Background" Value="{DynamicResource LuxGround}" />
+      <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
       <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
@@ -125,13 +138,14 @@
       <Setter Property="Foreground" Value="{DynamicResource LuxTextDisabled}" />
     </Style>
     <Style Selector="^.seg">
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusSmall}" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
     </Style>
     <Style Selector="^.seg.selected">
-      <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+      <Setter Property="Background" Value="{DynamicResource LuxRaisedHigh}" />
       <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
@@ -149,37 +163,91 @@
       <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
     </Style>
     <Style Selector="^.tree">
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
+      <Setter Property="FontWeight" Value="Normal" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Padding" Value="12,0" />
     </Style>
     <Style Selector="^.tree.selected">
-      <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+      <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
     </Style>
     <Style Selector="^.tree.droptarget">
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
     </Style>
     <Style Selector="^.chip">
-      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusPill}" />
+      <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LuxFieldBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
     </Style>
     <Style Selector="^.chip.on">
-      <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+      <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
       <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxAccent}" />
+    </Style>
+    <Style Selector="^.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="{DynamicResource LuxNavHeight}" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
+    </Style>
+    <Style Selector="^.nav.selected">
+      <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
+    </Style>
+    <!-- a 14 px "i" marker beside a jargon label; the view attaches ToolTip.Tip -->
+    <Style Selector="^.info">
+      <Setter Property="Content" Value="i" />
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="#4A505A" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextMuted}" />
+      <Setter Property="FontSize" Value="9" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Help" />
+      <Setter Property="ToolTip.ShowDelay" Value="150" />
+    </Style>
+    <Style Selector="^.info:pointerover, ^.info:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxAccent}" />
+    </Style>
+    <Style Selector="^.info /template/ Border#PART_State">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^.th">
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="^.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontWeight" Value="Normal" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Padding" Value="0" />
     </Style>
     <!-- a selectable card of the Animate panel's effect list (.selected: accent edge, darker ground) -->
     <Style Selector="^.effect">
+      <Setter Property="Background" Value="{DynamicResource LuxCard}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LuxLineMid}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LuxFieldBorder}" />
       <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
       <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
@@ -197,12 +265,13 @@
     <Style Selector="^:focus-visible /template/ Border#PART_Focus">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
     <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LuxLineLight}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="{DynamicResource LuxRadius}" />
-    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="MinHeight" Value="{DynamicResource LuxControlHeight}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -237,22 +306,52 @@
       <Setter Property="Background" Value="{DynamicResource LuxPressed}" />
     </Style>
     <Style Selector="^:checked">
-      <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+      <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxAccent}" />
     </Style>
     <Style Selector="^:disabled">
       <Setter Property="Foreground" Value="{DynamicResource LuxTextDisabled}" />
       <Setter Property="BorderBrush" Value="{DynamicResource LuxLineMid}" />
     </Style>
+    <Style Selector="^:disabled /template/ Border#PART_Border">
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
     <Style Selector="^.seg">
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusSmall}" />
       <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
     </Style>
     <Style Selector="^.seg:checked">
-      <Setter Property="Background" Value="{DynamicResource LuxLineDark}" />
+      <Setter Property="Background" Value="{DynamicResource LuxRaisedHigh}" />
       <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
       <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^.chip">
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusPill}" />
+      <Setter Property="Background" Value="{DynamicResource LuxCard}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LuxFieldBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
+    </Style>
+    <Style Selector="^.chip:checked">
+      <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxAccent}" />
+    </Style>
+    <Style Selector="^.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="MinHeight" Value="{DynamicResource LuxNavHeight}" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
+    </Style>
+    <Style Selector="^.nav:checked">
+      <Setter Property="Background" Value="{DynamicResource LuxRaised}" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
     </Style>
   </ControlTheme>
 
@@ -263,7 +362,7 @@
     </Style>
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource LuxTextSecondary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LuxTextMuted}" />
     <Setter Property="MinHeight" Value="{DynamicResource LuxControlHeight}" />
     <Setter Property="Padding" Value="10,0,0,0" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -272,13 +371,13 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Panel>
-        <Border Name="PART_Row" Background="{TemplateBinding Background}" CornerRadius="0">
+        <Border Name="PART_Row" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource LuxRadius}">
           <Grid ColumnDefinitions="Auto,*" Margin="{TemplateBinding BorderThickness}">
-            <Border Name="PART_Box" Width="16" Height="16" CornerRadius="2" BorderThickness="1.5"
+            <Border Name="PART_Box" Width="18" Height="18" CornerRadius="5" BorderThickness="1.5"
                     BorderBrush="{TemplateBinding BorderBrush}" Background="Transparent"
                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
               <Panel>
-                <Path Name="PART_Check" Data="M 3,8 L 6.5,11.5 L 13,4.5" Stroke="{DynamicResource LuxOnAccent}"
+                <Path Name="PART_Check" Data="M 3.5,8.5 L 7,12 L 13.5,5" Stroke="{DynamicResource LuxOnAccent}"
                       StrokeThickness="2" IsVisible="False" Margin="-1.5" />
                 <Rectangle Name="PART_Indeterminate" Width="8" Height="2" Fill="{DynamicResource LuxOnAccent}" IsVisible="False" />
               </Panel>
@@ -294,7 +393,7 @@
                               IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </Grid>
         </Border>
-        <Border Name="PART_Focus" BorderBrush="{DynamicResource LuxAccent}" BorderThickness="2" CornerRadius="2" IsVisible="False" IsHitTestVisible="False" />
+        <Border Name="PART_Focus" BorderBrush="{DynamicResource LuxAccent}" BorderThickness="2" CornerRadius="{DynamicResource LuxRadius}" IsVisible="False" IsHitTestVisible="False" />
         </Panel>
       </ControlTemplate>
     </Setter>
@@ -330,7 +429,7 @@
       <Setter Property="BorderThickness" Value="8,0" />
     </Style>
     <Style Selector="^.optionrow:checked">
-      <Setter Property="Background" Value="{DynamicResource LuxBar}" />
+      <Setter Property="Background" Value="{DynamicResource LuxCard}" />
     </Style>
     <Style Selector="^.optionrow:pointerover">
       <Setter Property="Background" Value="{DynamicResource LuxHover}" />
@@ -339,16 +438,16 @@
 
   <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
     <Setter Property="Foreground" Value="{DynamicResource LuxAccent}" />
-    <Setter Property="Background" Value="{DynamicResource LuxLineMid}" />
+    <Setter Property="Background" Value="{DynamicResource LuxRaisedHigh}" />
     <Setter Property="Height" Value="4" />
     <Setter Property="MinHeight" Value="4" />
     <Setter Property="Minimum" Value="0" />
     <Setter Property="Maximum" Value="1" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="PART_Track" Background="{TemplateBinding Background}" ClipToBounds="True">
+        <Border Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="2" ClipToBounds="True">
           <Panel>
-            <Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" />
+            <Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="2" HorizontalAlignment="Left" />
           </Panel>
         </Border>
       </ControlTemplate>
