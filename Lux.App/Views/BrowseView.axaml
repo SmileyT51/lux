@@ -16,11 +16,36 @@
       <Setter Property="Margin" Value="12,0" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!-- grid cell and timeline card: a picture with 12 px corners; selection is an accent ring around it.
+         The cell's padding + border (2 × 5) and the card's border (2 × 2) are what LibraryViewModel.UpdateMetrics subtracts. -->
+    <Style Selector="Border.cell">
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.cell.selected">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.card2">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="15" />
+    </Style>
+    <Style Selector="Border.card2:pointerover">
+      <Setter Property="Background" Value="{DynamicResource LuxHover}" />
+    </Style>
+    <Style Selector="Border.card2.selected">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.thumb">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
   </UserControl.Styles>
   <Panel>
     <!-- ======================================================== compact grid -->
     <ScrollViewer x:Name="GridScroll" IsVisible="{Binding IsGrid}" HorizontalScrollBarVisibility="Disabled">
-      <c:RowsControl x:Name="GridItems" ItemsSource="{Binding GridRows}" Margin="12,12,12,4" Gap="8" RowMargin="0,0,0,8">
+      <c:RowsControl x:Name="GridItems" ItemsSource="{Binding GridRows}" Margin="24,8,24,8" Gap="12" RowMargin="0,0,0,12">
         <c:RowsControl.ItemsPanel>
           <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
         </c:RowsControl.ItemsPanel>
@@ -28,25 +53,27 @@
                 <DataTemplate x:DataType="vm:CaptureItemViewModel">
                   <Border Classes="cell" Classes.selected="{Binding IsSelected}" Classes.cursor="{Binding IsCursor}"
                           AutomationProperties.Name="{Binding AccessibleName}">
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="6">
+                      <Border Classes="thumb">
                       <Panel>
-                        <c:ThumbnailView CaptureId="{Binding Id}" Version="{Binding ThumbVersion}" Dimmed="{Binding HasProblem}"
+                        <!-- the "Processing image" label only on large cells (the compact grid shows the spinner) -->
+                        <c:ThumbnailView LabelMinWidth="200" CaptureId="{Binding Id}" Version="{Binding ThumbVersion}" Dimmed="{Binding HasProblem}"
                                          Orientation="{Binding Orientation}" Made="{Binding ThumbnailMade}" Processing="{Binding IsProcessing}" Progress="{Binding ProcessingProgress}" Placeholder="{DynamicResource LuxPlaceholder}" />
-                        <Border Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" Padding="3"
+                        <Border Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" Padding="3"
                                 IsVisible="{Binding ShowLocalMarker}" ToolTip.Tip="{x:Static vm:CaptureItemViewModel.LocalTip}">
                           <Ellipse Classes="marker" Width="7" Height="7" />
                         </Border>
-                        <Border Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" Padding="3"
+                        <Border Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" Padding="3"
                                 IsVisible="{Binding NotSavedWithPhoto}" ToolTip.Tip="{x:Static vm:CaptureItemViewModel.NotSavedTip}">
                           <Ellipse Classes="marker notsaved" Width="7" Height="7" />
                         </Border>
-                        <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4">
+                        <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6">
                           <TextBlock Classes="mono cachetag" Classes.full="{Binding IsFull}" Text="{Binding CacheTag}" />
                         </Border>
-                        <Border Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4">
+                        <Border Classes="badge" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6">
                           <TextBlock Text="{Binding Badge}" />
                         </Border>
-                        <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4"
+                        <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6"
                                 IsVisible="{Binding PossiblyBlurred}" ToolTip.Tip="{x:Static vm:CaptureItemViewModel.BlurTip}"
                                 AutomationProperties.Name="Possibly blurred">
                           <TextBlock Classes="secondary" Text="blur?" />
@@ -55,7 +82,8 @@
                           <TextBlock Text="{Binding ProblemText}" />
                         </Border>
                       </Panel>
-                      <Grid ColumnDefinitions="*,Auto">
+                      </Border>
+                      <Grid ColumnDefinitions="*,Auto" Margin="2,0">
                         <TextBlock Classes="mono tiny" Text="{Binding ShortName}" />
                         <TextBlock Grid.Column="1" Classes="tiny" Text="{Binding Stars}" />
                       </Grid>
@@ -68,19 +96,17 @@
 
     <!-- ======================================================== date-grouped timeline -->
     <ScrollViewer x:Name="TimelineScroll" IsVisible="{Binding IsTimeline}" HorizontalScrollBarVisibility="Disabled">
-      <c:RowsControl x:Name="TimelineItems" ItemsSource="{Binding TimelineRows}" Margin="16,0,16,16" Gap="12" RowMargin="0,0,0,12">
+      <c:RowsControl x:Name="TimelineItems" ItemsSource="{Binding TimelineRows}" Margin="24,0,24,24" Gap="16" RowMargin="0,0,0,16">
         <c:RowsControl.ItemsPanel>
           <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
         </c:RowsControl.ItemsPanel>
         <c:RowsControl.HeaderTemplate>
           <DataTemplate DataType="vm:TimelineHeaderViewModel">
-            <Border Classes="groupline" Margin="0,16,0,10">
-              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-                <TextBlock Classes="heading" Text="{Binding Title}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Sub}" Margin="12,2,0,0" VerticalAlignment="Center" />
-                <Button Grid.Column="3" Classes="link" Content="Select day" Command="{Binding SelectDayCommand}" Focusable="False" />
-              </Grid>
-            </Border>
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,18,0,12">
+              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Sub}" FontSize="13" Foreground="{DynamicResource LuxTextMuted}" Margin="10,1,0,0" VerticalAlignment="Center" />
+              <Button Grid.Column="3" Classes="link" Content="Select day" Command="{Binding SelectDayCommand}" Focusable="False" />
+            </Grid>
           </DataTemplate>
         </c:RowsControl.HeaderTemplate>
         <c:RowsControl.CellTemplate>
@@ -88,6 +114,7 @@
                   <Border Classes="card2" Classes.selected="{Binding IsSelected}" Classes.cursor="{Binding IsCursor}"
                           AutomationProperties.Name="{Binding AccessibleName}">
                     <StackPanel>
+                      <Border Classes="thumb">
                       <Panel>
                         <c:ThumbnailView CaptureId="{Binding Id}" Version="{Binding ThumbVersion}" Dimmed="{Binding HasProblem}"
                                          Orientation="{Binding Orientation}" Made="{Binding ThumbnailMade}" Processing="{Binding IsProcessing}" Progress="{Binding ProcessingProgress}" Placeholder="{DynamicResource LuxPlaceholder}" />
@@ -95,7 +122,8 @@
                           <TextBlock Text="{Binding ProblemText}" />
                         </Border>
                       </Panel>
-                      <StackPanel Margin="8" Spacing="2">
+                      </Border>
+                      <StackPanel Margin="6,8,6,6" Spacing="2">
                         <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                           <TextBlock Classes="mono" Text="{Binding Name}" />
                           <Ellipse Grid.Column="1" Classes="marker" Margin="6,0,0,0" VerticalAlignment="Center"
@@ -119,9 +147,9 @@
     <!-- ======================================================== sortable list -->
     <ScrollViewer x:Name="ListHScroll" IsVisible="{Binding IsList}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                   Background="{DynamicResource LuxPanel}">
-      <Grid RowDefinitions="Auto,*" MinWidth="900">
+      <Grid RowDefinitions="Auto,*" MinWidth="1100">
         <Border Background="{DynamicResource LuxBar}">
-          <Grid x:Name="ListHeader" ColumnDefinitions="76,108,100,70,164,100,108,76,*">
+          <Grid x:Name="ListHeader" ColumnDefinitions="76,124,128,88,196,100,128,104,*">
             <Grid.Styles>
               <Style Selector="TextBlock.th">
                 <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
@@ -146,9 +174,15 @@
             <Button Grid.Column="3" Classes="th" Content="{Binding HeaderLens}" Command="{Binding SortByCommand}" CommandParameter="lens" ToolTip.Tip="Sort by lens" />
             <TextBlock Grid.Column="4" Classes="th" Text="Exposure" />
             <Button Grid.Column="5" Classes="th" Content="{Binding HeaderRating}" Command="{Binding SortByCommand}" CommandParameter="rating" ToolTip.Tip="Sort by rating" />
-            <TextBlock Grid.Column="6" Classes="th" Text="Depth" />
+            <StackPanel Grid.Column="6" Orientation="Horizontal">
+              <TextBlock Classes="th" Text="Depth" Margin="12,10,0,10" />
+              <Button Classes="info" Margin="6,0,0,0" Focusable="False" ToolTip.Tip="{x:Static vm:LibraryTips.Depth}" />
+            </StackPanel>
             <TextBlock Grid.Column="7" Classes="th" Text="Edits" />
-            <TextBlock Grid.Column="8" Classes="th" Text="Cached render" />
+            <StackPanel Grid.Column="8" Orientation="Horizontal">
+              <TextBlock Classes="th" Text="Cached render" Margin="12,10,0,10" />
+              <Button Classes="info" Margin="6,0,0,0" Focusable="False" ToolTip.Tip="{x:Static vm:LibraryTips.CacheLevel}" />
+            </StackPanel>
           </Grid>
         </Border>
         <ScrollViewer x:Name="ListScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
@@ -160,7 +194,7 @@
               <DataTemplate x:DataType="vm:CaptureItemViewModel">
                 <Border Classes="listrow" Classes.selected="{Binding IsSelected}" Classes.cursor="{Binding IsCursor}"
                         AutomationProperties.Name="{Binding AccessibleName}">
-                  <Grid ColumnDefinitions="76,108,100,70,164,100,108,76,*">
+                  <Grid ColumnDefinitions="76,124,128,88,196,100,128,104,*">
                     <c:ThumbnailView Width="52" Height="39" Margin="12,0" HorizontalAlignment="Left" CaptureId="{Binding Id}" Version="{Binding ThumbVersion}"
                                      Dimmed="{Binding HasProblem}" Orientation="{Binding Orientation}" Made="{Binding ThumbnailMade}" Processing="{Binding IsProcessing}" Progress="{Binding ProcessingProgress}" Placeholder="{DynamicResource LuxPlaceholder}" />
                     <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Name}" />

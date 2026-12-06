@@ -4,158 +4,247 @@
              xmlns:c="using:Lux.App.Controls"
              x:Class="Lux.App.Views.CameraView"
              x:DataType="vm:CameraViewModel">
-  <!-- The Camera page (S-Camera): the camera's state and the filter, the captures by day with tick boxes, the import panel. Read-only
+  <!-- The Camera page (S-Camera): the camera card and the filter, the captures by day with ticks, the import bar at the bottom. Read-only
        towards the camera: it lists, previews and copies. -->
   <UserControl.Styles>
     <Style Selector="Border.camcell">
-      <Setter Property="Padding" Value="4" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
-    <Style Selector="Border.camcell:pointerover">
-      <Setter Property="Background" Value="{DynamicResource LuxHover}" />
+    <Style Selector="Border.camthumb">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
-    <Style Selector="Border.camcell.selected">
-      <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
+    <Style Selector="Border.camcell:pointerover Border.camthumb">
+      <Setter Property="BorderBrush" Value="{DynamicResource LuxLineLight}" />
+    </Style>
+    <Style Selector="Border.camcell.selected Border.camthumb">
       <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
     </Style>
-    <Style Selector="Border.strip">
-      <Setter Property="Background" Value="{DynamicResource LuxPanel}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource LuxLineDark}" />
-      <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="Padding" Value="12,10" />
+    <!-- the tick: a hollow box, filled with the accent when selected -->
+    <Style Selector="Border.tick">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="#660B0C0E" />
+      <Setter Property="BorderBrush" Value="#B3FFFFFF" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Border.camcell.selected Border.tick">
+      <Setter Property="Background" Value="{DynamicResource LuxAccent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LuxAccent}" />
+    </Style>
+    <Style Selector="Border.tick Path">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.camcell.selected Border.tick Path">
+      <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="TextBlock.stateline.warn">
       <Setter Property="Foreground" Value="{DynamicResource LuxWarning}" />
     </Style>
+    <Style Selector="Button.seg">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel#HeaderTools">
+      <Setter Property="Grid.Column" Value="3" />
+    </Style>
+    <!-- a narrow page: the trash box and "Read again" go under the camera's state -->
+    <Style Selector=".narrow StackPanel#HeaderTools">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Path.camicon">
+      <Setter Property="StrokeThickness" Value="1.6" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
   </UserControl.Styles>
 
   <DockPanel>
-    <!-- ============================================================ the camera's state and the filter -->
-    <Border Classes="strip" DockPanel.Dock="Top">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
-        <StackPanel Spacing="2" VerticalAlignment="Center" MinHeight="44">
-          <TextBlock x:Name="StateTitleText" Text="{Binding StateTitle}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-          <TextBlock x:Name="StateLineText" Classes="secondary stateline" Classes.warn="{Binding IsWarning}" Text="{Binding StateLine}" TextWrapping="Wrap" />
+    <!-- ============================================================ the camera card -->
+    <Border Classes="card" DockPanel.Dock="Top" Margin="32,28,32,0" CornerRadius="18" Padding="22,18">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="18">
+        <Border Width="56" Height="56" CornerRadius="16" Background="#1F8FD6A3" VerticalAlignment="Center">
+          <Viewbox Width="28" Height="28"><Canvas Width="24" Height="24">
+            <Path Classes="camicon" Stroke="{DynamicResource LuxSuccess}"
+                  Data="M4 6h16a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z M6.5 11a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z M10.5 10a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z M14.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z M8.5 15a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z M12.5 15a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z" />
+          </Canvas></Viewbox>
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+          <TextBlock x:Name="StateTitleText" Text="{Binding StateTitle}" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding SerialTip}" />
+          <Grid ColumnDefinitions="Auto,*">
+            <Ellipse Width="7" Height="7" Fill="{DynamicResource LuxSuccess}" VerticalAlignment="Top" Margin="0,6,7,0" IsVisible="{Binding IsOpen}" />
+            <TextBlock Grid.Column="1" x:Name="StateLineText" Classes="secondary stateline" Classes.warn="{Binding IsWarning}" FontSize="13" TextWrapping="Wrap">
+              <Run Text="{Binding ConnectedLead}" Foreground="{DynamicResource LuxSuccess}" /><Run Text="{Binding StateLine}" />
+            </TextBlock>
+          </Grid>
           <ProgressBar x:Name="ListingBar" IsVisible="{Binding IsListing}" IsIndeterminate="{Binding ListingIndeterminate}" Value="{Binding ListingProgress}"
                        Minimum="0" Maximum="1" Width="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Button Content="Read again" Command="{Binding RetryCommand}" IsVisible="{Binding CanReread}" Classes="ghost"
-                  ToolTip.Tip="Read the camera's list of captures again (about 20 seconds)" />
-          <CheckBox x:Name="ShowTrashBox" Content="Trash" IsChecked="{Binding ShowTrash}" IsVisible="{Binding IsOpen}" VerticalAlignment="Center"
-                    AutomationProperties.Name="Show the camera's trash" ToolTip.Tip="Also show the photos in the camera's trash (over a USB cable with USB debugging on)" />
-        </StackPanel>
-        <ComboBox Grid.Column="2" x:Name="SinceChoice" ItemsSource="{Binding SinceChoices}" SelectedItem="{Binding SinceDay}" IsVisible="{Binding IsSinceFilter}"
-                  MinWidth="230" VerticalAlignment="Center" AutomationProperties.Name="Captures since" ToolTip.Tip="Show the captures of this day and later" />
-        <Border Grid.Column="3" BorderBrush="{DynamicResource LuxLineLight}" BorderThickness="1" CornerRadius="2" VerticalAlignment="Center" IsEnabled="{Binding IsOpen}">
-          <StackPanel Orientation="Horizontal">
-            <Button x:Name="FilterNew" Classes="seg" Classes.selected="{Binding IsNewFilter}" Content="{Binding NewLabel}"
-                    Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:CameraFilter.New}" ToolTip.Tip="Captures not in your library yet" />
-            <Button x:Name="FilterAll" Classes="seg" Classes.selected="{Binding IsAllFilter}" Content="{Binding AllLabel}"
-                    Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:CameraFilter.All}" ToolTip.Tip="Every capture on the camera" />
-            <Button x:Name="FilterSince" Classes="seg" Classes.selected="{Binding IsSinceFilter}" Content="{Binding SinceLabel}"
-                    Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:CameraFilter.Since}" ToolTip.Tip="Captures from a day on" />
+        <!-- room for a later "Import | Live" switch -->
+        <Panel Grid.Column="2" x:Name="ModeSwitchSlot" />
+        <StackPanel x:Name="HeaderTools" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsOpen}">
+            <CheckBox x:Name="ShowTrashBox" Content="Include the camera's trash" IsChecked="{Binding ShowTrash}" VerticalAlignment="Center" FontSize="13"
+                      AutomationProperties.Name="Show the camera's trash" ToolTip.Tip="Also show the photos in the camera's trash (over a USB cable with USB debugging on)" />
+            <Button Classes="info" ToolTip.Tip="Photos you deleted on the L16 stay in its trash for a while. Tick this to rescue them." />
           </StackPanel>
-        </Border>
-        <Button Grid.Column="4" x:Name="SelectAllButton" Content="{Binding SelectAllLabel}" Command="{Binding SelectAllCommand}" IsEnabled="{Binding ShowGrid}"
-                VerticalAlignment="Center" MinWidth="96" />
+          <Button Classes="link" Content="Read again" Command="{Binding RetryCommand}" IsVisible="{Binding CanReread}" VerticalAlignment="Center"
+                  ToolTip.Tip="Read the camera's list of captures again (about 20 seconds)" />
+        </StackPanel>
       </Grid>
     </Border>
 
-    <!-- ============================================================ the import panel -->
-    <Border DockPanel.Dock="Right" Width="340" Background="{DynamicResource LuxPanel}" BorderBrush="{DynamicResource LuxLineDark}" BorderThickness="1,0,0,0">
-      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="12" Spacing="14">
-          <TextBlock x:Name="ImportTitleText" Classes="strong" Text="{Binding ImportTitle}" />
+    <!-- ============================================================ the filter -->
+    <Grid DockPanel.Dock="Top" Margin="32,18,32,4" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+      <Border Background="{DynamicResource LuxCard}" CornerRadius="10" Padding="3" VerticalAlignment="Center" IsEnabled="{Binding IsOpen}">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button x:Name="FilterNew" Classes="seg" Classes.selected="{Binding IsNewFilter}" Content="{Binding NewLabel}"
+                  Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:CameraFilter.New}" ToolTip.Tip="Captures not in your library yet" />
+          <Button x:Name="FilterAll" Classes="seg" Classes.selected="{Binding IsAllFilter}" Content="{Binding AllLabel}"
+                  Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:CameraFilter.All}" ToolTip.Tip="Every capture on the camera" />
+          <Button x:Name="FilterSince" Classes="seg" Classes.selected="{Binding IsSinceFilter}" Content="{Binding SinceLabel}"
+                  Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:CameraFilter.Since}" ToolTip.Tip="Captures from a day on" />
+        </StackPanel>
+      </Border>
+      <ComboBox Grid.Column="1" x:Name="SinceChoice" ItemsSource="{Binding SinceChoices}" SelectedItem="{Binding SinceDay}" IsVisible="{Binding IsSinceFilter}"
+                MinWidth="230" VerticalAlignment="Center" AutomationProperties.Name="Captures since" ToolTip.Tip="Show the captures of this day and later" />
+      <Button Grid.Column="3" x:Name="SelectAllButton" Classes="link" Content="{Binding SelectAllLabel}" Command="{Binding SelectAllCommand}" IsEnabled="{Binding ShowGrid}"
+              VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- ============================================================ the import bar -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource LuxPanel}" BorderBrush="{DynamicResource LuxHairline}" BorderThickness="0,1,0,0" Padding="32,16">
+      <StackPanel Spacing="12">
+        <!-- the options behind "Change…" -->
+        <Grid x:Name="ImportOptions" ColumnDefinitions="*,24,*" Margin="0,0,0,4" IsVisible="{Binding ShowImportOptions}">
           <StackPanel Spacing="6">
-            <TextBlock Classes="secondary" Text="Copy to" />
+            <TextBlock Classes="label" Text="Copy to" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
               <TextBox x:Name="DestinationBox" Classes="tall mono" Text="{Binding Destination}" AutomationProperties.Name="Copy to folder" />
               <Button Grid.Column="1" Content="Choose…" Command="{Binding ChooseFolderCommand}" />
             </Grid>
-            <CheckBox x:Name="PerDayBox" IsChecked="{Binding OneFolderPerDay}" Content="One folder per capture day" MinHeight="44"
-                      ToolTip.Tip="Each capture goes into a folder named after its day, such as 2026-10-12" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <CheckBox x:Name="PerDayBox" IsChecked="{Binding OneFolderPerDay}" Content="One folder per capture day" MinHeight="36"
+                        ToolTip.Tip="Each capture goes into a folder named after its day, such as 2026-10-12" />
+              <Button Classes="info" ToolTip.Tip="Each day's photos go into their own folder, named like 2026-12-05, so the library stays sorted by date." />
+            </StackPanel>
             <TextBlock Classes="small secondary wrap" Text="{Binding FolderPreview}" IsVisible="{Binding FolderPreview, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="small secondary wrap" Text="{Binding FreeSpaceText}" IsVisible="{Binding FreeSpaceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-          <StackPanel Spacing="6">
-            <TextBlock Classes="secondary" Text="After copying" />
+          <StackPanel Grid.Column="2" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="label" Text="After copying" />
+              <Button Classes="info" ToolTip.Tip="Analyzing works out each photo's depth so that refocus and blur are instant later; it runs in the background." />
+            </StackPanel>
             <ComboBox x:Name="AfterChoice" ItemsSource="{x:Static vm:CameraViewModel.AfterChoices}" SelectedIndex="{Binding AfterIndex}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="After copying" />
             <TextBlock Classes="small secondary wrap" LineHeight="18" Text="{Binding AfterHint}" />
           </StackPanel>
-          <TextBlock Classes="small secondary wrap" Text="{Binding PlanNote}" IsVisible="{Binding PlanNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <Border Classes="warningbox" IsVisible="{Binding HasProblem}">
-            <TextBlock x:Name="ProblemText" Classes="wrap" Text="{Binding Problem}" />
-          </Border>
-          <Button x:Name="ImportButton" Classes="primary" HorizontalAlignment="Stretch" Content="{Binding ImportButtonText}" Command="{Binding ImportCommand}"
-                  IsEnabled="{Binding CanImport}" />
-          <StackPanel Spacing="6" IsVisible="{Binding IsImporting}">
-            <ProgressBar Value="{Binding ImportProgress}" Minimum="0" Maximum="1" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBlock x:Name="ImportProgressLine" Classes="small secondary wrap" Text="{Binding ImportProgressText}" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Content="Cancel" Command="{Binding CancelImportCommand}" ToolTip.Tip="Stop the import: the photos already copied are kept" />
-            </Grid>
-          </StackPanel>
-          <Border BorderBrush="{DynamicResource LuxLineMid}" BorderThickness="0,1,0,0" Padding="0,12,0,0" IsVisible="{Binding HasLastImport}">
-            <StackPanel Spacing="8">
-              <TextBlock Classes="strong" Text="Last import" />
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock x:Name="LastImportWhenText" Classes="secondary" Text="{Binding LastImportWhen}" />
-                <TextBlock Grid.Column="1" x:Name="LastImportStateText" Text="{Binding LastImportState}" Classes.warning="{Binding LastImportFailed}" />
+        </Grid>
+        <Border Classes="warningbox" IsVisible="{Binding HasProblem}">
+          <TextBlock x:Name="ProblemText" Classes="wrap" Text="{Binding Problem}" />
+        </Border>
+        <TextBlock Classes="small secondary wrap" Text="{Binding PlanNote}" IsVisible="{Binding PlanNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock x:Name="ImportTitleText" Text="{Binding ImportTitle}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="secondary" FontSize="12" Text="{Binding ImportSummary}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsImporting}" />
+            <StackPanel Spacing="6" IsVisible="{Binding IsImporting}" Margin="0,4,0,0">
+              <ProgressBar Value="{Binding ImportProgress}" Minimum="0" Maximum="1" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock x:Name="ImportProgressLine" Classes="small secondary wrap" Text="{Binding ImportProgressText}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Cancel" Command="{Binding CancelImportCommand}" ToolTip.Tip="Stop the import: the photos already copied are kept" />
               </Grid>
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="secondary" Text="Copied" />
-                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding LastImportCopied}" />
-              </Grid>
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="secondary" Text="{Binding LastImportAnalysisLabel}" />
-                <TextBlock Grid.Column="1" x:Name="LastImportAnalysisText" Classes.mono="{Binding LastImportAnalysisIsCount}" Text="{Binding LastImportAnalysis}" />
-              </Grid>
-              <TextBlock Classes="small wrap warning" Text="{Binding LastImportProblem}" IsVisible="{Binding HasLastImportProblem}" />
-              <Button x:Name="ContinueButton" Content="Continue the import" Command="{Binding ContinueImportCommand}" IsVisible="{Binding CanContinue}"
-                      HorizontalAlignment="Left" ToolTip.Tip="Copy the rest; the photos already copied are skipped" />
             </StackPanel>
-          </Border>
+          </StackPanel>
+          <Button Grid.Column="1" x:Name="ChangeOptionsButton" Classes="link" Content="Change…" Command="{Binding ToggleImportOptionsCommand}" VerticalAlignment="Center"
+                  ToolTip.Tip="Where the photos are copied to, and what happens after copying" />
+          <Button Grid.Column="2" x:Name="ImportButton" Classes="primary" Command="{Binding ImportCommand}" IsEnabled="{Binding CanImport}"
+                  MinHeight="48" CornerRadius="12" Padding="24,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding ImportButtonText}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Viewbox Width="18" Height="18"><Canvas Width="24" Height="24">
+                <Path Classes="camicon" Stroke="{DynamicResource LuxOnAccent}" StrokeThickness="2.2" Data="M12 4v12 M6 10l6 6l6 -6 M5 20h14" />
+              </Canvas></Viewbox>
+              <TextBlock Text="{Binding ImportButtonText}" FontSize="15" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- the last import, in one line (and what to do when it stopped) -->
+        <StackPanel Spacing="6" IsVisible="{Binding HasLastImport}">
+          <WrapPanel Orientation="Horizontal">
+            <WrapPanel.Styles>
+              <Style Selector="TextBlock"><Setter Property="FontSize" Value="12" /><Setter Property="Margin" Value="0,0,6,0" /></Style>
+            </WrapPanel.Styles>
+            <TextBlock Classes="secondary" Text="Last import" FontWeight="SemiBold" />
+            <TextBlock x:Name="LastImportWhenText" Classes="secondary" Text="{Binding LastImportWhen}" />
+            <TextBlock Classes="secondary" Text="·" />
+            <TextBlock x:Name="LastImportStateText" Text="{Binding LastImportState}" Classes.warning="{Binding LastImportFailed}" />
+            <TextBlock Classes="secondary" Text="· Copied" />
+            <TextBlock Classes="mono" Text="{Binding LastImportCopied}" />
+            <TextBlock Classes="secondary" Text="·" />
+            <TextBlock Classes="secondary" Text="{Binding LastImportAnalysisLabel}" />
+            <TextBlock x:Name="LastImportAnalysisText" Classes.mono="{Binding LastImportAnalysisIsCount}" Text="{Binding LastImportAnalysis}" />
+          </WrapPanel>
+          <TextBlock Classes="small wrap warning" Text="{Binding LastImportProblem}" IsVisible="{Binding HasLastImportProblem}" />
+          <Button x:Name="ContinueButton" Content="Continue the import" Command="{Binding ContinueImportCommand}" IsVisible="{Binding CanContinue}"
+                  HorizontalAlignment="Left" ToolTip.Tip="Copy the rest; the photos already copied are skipped" />
         </StackPanel>
-      </ScrollViewer>
+      </StackPanel>
     </Border>
 
     <!-- ============================================================ the captures -->
     <Panel>
       <ScrollViewer x:Name="CameraScroll" IsVisible="{Binding ShowGrid}" HorizontalScrollBarVisibility="Disabled">
-        <c:RowsControl x:Name="CameraRows" ItemsSource="{Binding Rows}" Margin="12,0,12,12" Gap="8" RowMargin="0,0,0,8">
+        <c:RowsControl x:Name="CameraRows" ItemsSource="{Binding Rows}" Margin="32,0,32,16" Gap="12" RowMargin="0,0,0,12">
           <c:RowsControl.ItemsPanel>
             <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
           </c:RowsControl.ItemsPanel>
           <c:RowsControl.HeaderTemplate>
             <DataTemplate DataType="vm:CameraDayHeaderViewModel">
-              <Border Classes="groupline" Margin="0,16,0,8">
-                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-                  <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Sub}" Margin="12,0,0,0" VerticalAlignment="Center" />
-                  <Button Grid.Column="3" Classes="link" Content="{Binding SelectLabel}" Command="{Binding SelectDayCommand}" Focusable="False" />
-                </Grid>
-              </Border>
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,16,0,10">
+                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Sub}" FontSize="13" Foreground="{DynamicResource LuxTextMuted}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                <Button Grid.Column="3" Classes="link" Content="{Binding SelectLabel}" Command="{Binding SelectDayCommand}" Focusable="False" />
+              </Grid>
             </DataTemplate>
           </c:RowsControl.HeaderTemplate>
           <c:RowsControl.CellTemplate>
             <DataTemplate x:DataType="vm:CameraItemViewModel">
               <Border Classes="camcell" Classes.selected="{Binding IsSelected}" AutomationProperties.Name="{Binding AccessibleName}" ToolTip.Tip="{Binding Tip}">
-                <StackPanel Spacing="4">
+                <StackPanel Spacing="6">
                   <Panel>
-                    <c:CameraThumbnailView Key="{Binding Key}" HasPreview="{Binding HasPreview}" Orientation="{Binding Rotation}" Placeholder="{DynamicResource LuxPlaceholder}" LabelMinWidth="400" />
-                    <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False" Focusable="False" HorizontalAlignment="Left" VerticalAlignment="Top"
-                              Margin="4,2,0,0" MinHeight="0" Padding="0" />
-                    <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" IsVisible="{Binding InLibrary}">
+                    <Border Classes="camthumb">
+                      <c:CameraThumbnailView Key="{Binding Key}" HasPreview="{Binding HasPreview}" Orientation="{Binding Rotation}" Placeholder="{DynamicResource LuxPlaceholder}" LabelMinWidth="400" />
+                    </Border>
+                    <Border Classes="tick" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8">
+                      <Path Stroke="{DynamicResource LuxOnAccent}" StrokeThickness="2.4" StrokeLineCap="Round" StrokeJoin="Round" Width="12" Height="12" Stretch="Uniform"
+                            Data="M5 12l5 5l9 -10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" IsVisible="{Binding InLibrary}">
                       <TextBlock Text="In library" />
                     </Border>
                   </Panel>
-                  <Grid ColumnDefinitions="*,Auto">
+                  <Grid ColumnDefinitions="*,Auto" Margin="2,0">
                     <TextBlock Classes="mono tiny" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Classes="tiny secondary" Text="{Binding SizeText}" Margin="4,0,0,0" />
+                    <TextBlock Grid.Column="1" Classes="tiny" Foreground="{DynamicResource LuxTextMuted}" Text="{Binding SizeText}" Margin="4,0,0,0" />
                   </Grid>
                 </StackPanel>
               </Border>

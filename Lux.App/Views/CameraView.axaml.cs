@@ -16,6 +16,7 @@ public partial class CameraView : UserControl
         InitializeComponent();
         CameraScroll.SizeChanged += (_, e) => Vm?.SetViewportWidth(e.NewSize.Width);
         CameraRows.AddHandler(PointerPressedEvent, OnCellPressed, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: false);
+        SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < 1000);   // the header's tools go under the state line
         // the first listing phase shows its elapsed seconds
         _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _tick.Tick += (_, _) => Vm?.Tick();

@@ -31,7 +31,7 @@ public interface IShell
 /// </summary>
 public sealed partial class LibraryViewModel : ObservableObject
 {
-    public const double GridGap = 8, GridPadding = 12, CardGap = 12, CardPadding = 16;
+    public const double GridGap = 12, GridPadding = 24, CardGap = 16, CardPadding = 24;   // the BrowseView margins and gaps
     public const double MinGridSize = 90, MaxGridSize = 320, MinCardSize = 120, MaxCardSize = 400;
 
     readonly AppServices _s;
@@ -66,8 +66,8 @@ public sealed partial class LibraryViewModel : ObservableObject
             new(SmartFilter.NotAnalysed, "Not analyzed"),
             new(SmartFilter.PossiblyBlurred, "Possibly blurred"),
         };
-        _gridSize = ReadDouble("browse.gridSize", 120);
-        _cardSize = ReadDouble("browse.cardSize", 170);
+        _gridSize = ReadDouble("browse.gridSize", 140);
+        _cardSize = ReadDouble("browse.cardSize", 190);
         s.Develop.PresetsChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(RefreshPresets);
         RefreshPresets();
         s.Develop.ClipboardChanged += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => { OnPropertyChanged(nameof(CanPasteAdjustments)); OnPropertyChanged(nameof(PasteLabel)); });
@@ -217,20 +217,20 @@ public sealed partial class LibraryViewModel : ObservableObject
         nodes.Add(smart);
         var counts = _lib.GetSmartFilterCounts();
         int rated4 = _lib.Count(new CaptureQuery { MinRating = 4 });
-        void Smart(string label, int n, CaptureQuery q, string key, bool showIfZero = true)
+        void Smart(string label, int n, CaptureQuery q, string key, bool showIfZero = true, string? tip = null)
         {
             if (n == 0 && !showIfZero) return;
-            nodes.Add(new TreeNodeViewModel { Kind = TreeNodeKind.Smart, Label = label, CountText = Text.Number(n), Depth = 1, Parent = smart, Key = key, Scope = q });
+            nodes.Add(new TreeNodeViewModel { Kind = TreeNodeKind.Smart, Label = label, CountText = Text.Number(n), Depth = 1, Parent = smart, Key = key, Scope = q, InfoTip = tip });
         }
         Smart("Depth edited", counts.GetValueOrDefault(SmartFilter.DepthEdited), new CaptureQuery().With(SmartFilter.DepthEdited), "smart:edited");
         Smart("Rated 4 and up", rated4, new CaptureQuery { MinRating = 4 }, "smart:rated4");
         Smart("Low light (stacked)", counts.GetValueOrDefault(SmartFilter.Stacked), new CaptureQuery().With(SmartFilter.Stacked), "smart:stacked");
         Smart("Telephoto", counts.GetValueOrDefault(SmartFilter.Telephoto), new CaptureQuery().With(SmartFilter.Telephoto), "smart:tele");
-        Smart("Not analyzed", counts.GetValueOrDefault(SmartFilter.NotAnalysed), new CaptureQuery().With(SmartFilter.NotAnalysed), "smart:notanalysed");
+        Smart("Not analyzed", counts.GetValueOrDefault(SmartFilter.NotAnalysed), new CaptureQuery().With(SmartFilter.NotAnalysed), "smart:notanalysed", tip: LibraryTips.NotAnalyzed);
         Smart(SmartFilters.Label(SmartFilter.PossiblyBlurred), counts.GetValueOrDefault(SmartFilter.PossiblyBlurred), new CaptureQuery().With(SmartFilter.PossiblyBlurred), "smart:blurred", false);
         Smart(SmartFilters.Label(SmartFilter.EditedInLumen), counts.GetValueOrDefault(SmartFilter.EditedInLumen), new CaptureQuery().With(SmartFilter.EditedInLumen), "smart:lumenedited", false);
         Smart(SmartFilters.Label(SmartFilter.HasLumenSession), counts.GetValueOrDefault(SmartFilter.HasLumenSession), new CaptureQuery().With(SmartFilter.HasLumenSession), "smart:lumen", false);
-        Smart("Full detail kept", counts.GetValueOrDefault(SmartFilter.FullDetail), new CaptureQuery().With(SmartFilter.FullDetail), "smart:full", false);
+        Smart("Full detail kept", counts.GetValueOrDefault(SmartFilter.FullDetail), new CaptureQuery().With(SmartFilter.FullDetail), "smart:full", false, LibraryTips.FullDetail);
         Smart("Missing", counts.GetValueOrDefault(SmartFilter.Missing), new CaptureQuery().With(SmartFilter.Missing), "smart:missing", false);
 
         foreach (var n in nodes) if (n.Parent != null) n.Parent.HasChildren = true;
@@ -588,7 +588,7 @@ public sealed partial class LibraryViewModel : ObservableObject
                     int j = i;
                     while (j < _items.Count && DayOf(_items[j]) == day) j++;
                     int count = j - i;
-                    rows.Add(new TimelineHeaderViewModel(this, Text.Day(day), Text.Count(count, "capture", "captures"), i, count));
+                    rows.Add(new TimelineHeaderViewModel(this, Text.LongDay(day), Text.Count(count, "capture", "captures"), i, count));
                     for (int k = i; k < j; k += n)
                     {
                         int c = Math.Min(n, j - k);
@@ -806,8 +806,8 @@ public sealed partial class LibraryViewModel : ObservableObject
     {
         double rowH = Mode switch
         {
-            BrowseMode.Grid => GridMetrics.ImageHeight + 32,
-            BrowseMode.Timeline => CardMetrics.ImageHeight + 70,
+            BrowseMode.Grid => GridMetrics.ImageHeight + 40,
+            BrowseMode.Timeline => CardMetrics.ImageHeight + 76,
             _ => 48,
         };
         return Math.Max(1, (int)(viewportHeight / Math.Max(1, rowH)));

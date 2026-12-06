@@ -82,7 +82,7 @@ public sealed record CameraDayChoice(DateOnly Day, string Label)
 /// </summary>
 public sealed partial class CameraViewModel : ObservableObject
 {
-    public const double MinCell = 120, Gap = 8, Padding = 12;
+    public const double MinCell = 150, Gap = 12, Padding = 32;   // the CameraView margins and gap
 
     readonly AppServices _s;
     readonly ICameraService _cam;
@@ -204,15 +204,21 @@ public sealed partial class CameraViewModel : ObservableObject
         CameraState.Connecting => "Opening the camera…",
         CameraState.Busy => "The camera is in use by another program",
         CameraState.Error => "The camera could not be read",
-        _ => $"{_status.DeviceName ?? "Camera"} · connected over USB",
+        _ => _status.DeviceName ?? "Camera",
     };
+
+    /// <summary>The header's green part while the camera is open: "Connected over USB" or "Connected over Wi-Fi".</summary>
+    public string ConnectedText => _status.OverWifi ? "Connected over Wi-Fi" : "Connected over USB";
+    /// <summary>The start of the header's state line (green): "Connected over USB · " while the camera is open, else empty.</summary>
+    public string ConnectedLead => IsOpen ? ConnectedText + " · " : "";
+    /// <summary>The header title's tooltip: the camera's serial number.</summary>
+    public string? SerialTip => _status.Serial is { } sn ? "Serial number " + sn : null;
 
     public string StateLine
     {
         get
         {
             var s = _status;
-            string serial = s.Serial is { } sn ? sn + " · " : "";
             switch (s.State)
             {
                 // the full explanation is in the card below
@@ -226,24 +232,24 @@ public sealed partial class CameraViewModel : ObservableObject
                     double el = s.PhaseStartedUtc is { } t ? Math.Max(0, (DateTime.UtcNow - t).TotalSeconds) : 0;
                     string when = s.EarlierListUtc is { } w ? $" from {Text.ShortDateTime(w.ToLocalTime())}" : "";
                     string exp = s.ExpectedFileListSeconds is double e && e >= 1 ? $" (about {Math.Round(e)} s)" : "";
-                    return $"{serial}showing the list{when} · checking the camera for changes · {Math.Round(el)} s{exp}";
+                    return $"showing the list{when} · checking the camera for changes · {Math.Round(el)} s{exp}";
                 }
                 case CameraState.Listing when s.CheckingEarlierList:
-                    return $"{serial}checking the camera for changes · {Text.Number(s.Listed)} of {Text.Number(s.ListTotal)}" + (s.New > 0 ? $" · {Text.Number(s.New)} not yet imported" : "");
+                    return $"checking the camera for changes · {Text.Number(s.Listed)} of {Text.Number(s.ListTotal)}" + (s.New > 0 ? $" · {Text.Number(s.New)} not imported" : "");
                 case CameraState.Listing when s.Phase == CameraListingPhase.FileList:
                 {
                     double el = s.PhaseStartedUtc is { } t ? Math.Max(0, (DateTime.UtcNow - t).TotalSeconds) : 0;
                     string exp = s.ExpectedFileListSeconds is double e ? $" (about {Math.Round(e)} s; the camera sends it all at once)" : "";
-                    return $"{serial}reading the camera's list of files · {Math.Round(el)} s{exp}";
+                    return $"reading the camera's list of files · {Math.Round(el)} s{exp}";
                 }
                 case CameraState.Listing:
-                    return $"{serial}reading photo details · {Text.Number(s.Listed)} of {Text.Number(s.ListTotal)}" + (s.New > 0 ? $" · {Text.Number(s.New)} not yet imported" : "");
+                    return $"reading photo details · {Text.Number(s.Listed)} of {Text.Number(s.ListTotal)}" + (s.New > 0 ? $" · {Text.Number(s.New)} not imported" : "");
                 default:
-                    var parts = new List<string> { Text.Count(s.Captures, "capture on the camera", "captures on the camera") };
-                    parts.Add(s.New > 0 ? $"{Text.Number(s.New)} not yet imported" : "all in your library");
+                    var parts = new List<string> { Text.Count(s.Captures, "photo on the camera", "photos on the camera") };
+                    parts.Add(s.New > 0 ? $"{Text.Number(s.New)} not imported" : "all in your library");
                     if (s.BatteryPercent is int b) parts.Add($"battery {b} %");
                     if (s.NotLightL16) parts.Add("not a Light L16");
-                    return serial + string.Join(" · ", parts);
+                    return string.Join(" · ", parts);
             }
         }
     }
@@ -326,7 +332,7 @@ public sealed partial class CameraViewModel : ObservableObject
         int cols = Math.Max(1, (int)Math.Floor((width - 2 * Padding + Gap) / (MinCell + Gap)));
         double w = Math.Floor((width - 2 * Padding - Gap * (cols - 1)) / cols);
         bool rebuild = cols != Metrics.Columns;
-        Metrics.Columns = cols; Metrics.CellWidth = w; Metrics.ImageHeight = Math.Round((w - 10) * 0.75);
+        Metrics.Columns = cols; Metrics.CellWidth = w; Metrics.ImageHeight = Math.Round((w - 4) * 0.75);
         if (rebuild) Rebuild();
     }
 
@@ -429,10 +435,10 @@ public sealed partial class CameraViewModel : ObservableObject
     // ============================================================================================================ the import panel
 
     [ObservableProperty] string _destination;
-    partial void OnDestinationChanged(string value) { _s.Library.Settings.SetValue("camera.destination", value); SchedulePlan(); }
+    partial void OnDestinationChanged(string value) { _s.Library.Settings.SetValue("camera.destination", value); OnPropertyChanged(nameof(ImportSummary)); SchedulePlan(); }
 
     [ObservableProperty] bool _oneFolderPerDay;
-    partial void OnOneFolderPerDayChanged(bool value) { _s.Library.Settings.SetValue("camera.per_day", value ? "true" : "false"); SchedulePlan(); }
+    partial void OnOneFolderPerDayChanged(bool value) { _s.Library.Settings.SetValue("camera.per_day", value ? "true" : "false"); OnPropertyChanged(nameof(ImportSummary)); SchedulePlan(); }
 
     public static IReadOnlyList<string> AfterChoices { get; } = new[] { "Analyze and keep a 13 MP render", "Analyze and keep full detail", "Only copy" };
 
@@ -440,7 +446,7 @@ public sealed partial class CameraViewModel : ObservableObject
     partial void OnAfterIndexChanged(int value)
     {
         _s.Library.Settings.SetValue("camera.after", value.ToString(CultureInfo.InvariantCulture));
-        OnPropertyChanged(nameof(AfterHint));
+        OnPropertyChanged(nameof(AfterHint)); OnPropertyChanged(nameof(ImportSummary));
     }
 
     public CameraAfterImport After => AfterIndex switch { 1 => CameraAfterImport.AnalyseFullDetail, 2 => CameraAfterImport.CopyOnly, _ => CameraAfterImport.Analyse13Mp };
@@ -505,8 +511,30 @@ public sealed partial class CameraViewModel : ObservableObject
         if (!cts.IsCancellationRequested) Plan = plan;
     }
 
-    public string ImportTitle => SelectedCount == 0 ? "Nothing selected" : $"Import {Text.Number(SelectedCount)} selected · {Text.Mb(SelectedBytes)}";
-    public string ImportButtonText => IsImporting ? "Importing…" : SelectedCount == 0 ? "Import" : SelectedCount == 1 ? "Import 1 capture" : $"Import {Text.Number(SelectedCount)} captures";
+    public string ImportTitle => SelectedCount == 0 ? "Nothing selected" : $"{Text.Count(SelectedCount, "photo", "photos")} selected · {Text.Mb(SelectedBytes)}";
+    public string ImportButtonText => IsImporting ? "Importing…" : SelectedCount == 0 ? "Import" : $"Import {Text.Count(SelectedCount, "photo", "photos")}";
+
+    /// <summary>The import bar's second line: "To ~/Pictures/Light, one folder per day · analyzed after copying, 13 MP kept".</summary>
+    public string ImportSummary
+    {
+        get
+        {
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string dest = Destination?.Trim() ?? "";
+            if (home.Length > 0 && (dest == home || dest.StartsWith(home + Path.DirectorySeparatorChar, StringComparison.Ordinal))) dest = "~" + dest[home.Length..];
+            string after = After switch
+            {
+                CameraAfterImport.AnalyseFullDetail => "analyzed after copying, full detail kept",
+                CameraAfterImport.CopyOnly => "only copied, analyze later",
+                _ => "analyzed after copying, 13 MP kept",
+            };
+            return $"To {(dest.Length > 0 ? dest : "no folder chosen")}{(OneFolderPerDay ? ", one folder per day" : "")} · {after}";
+        }
+    }
+
+    /// <summary>"Change…" shows the destination and after-copy options above the import bar.</summary>
+    [ObservableProperty] bool _showImportOptions;
+    [RelayCommand] void ToggleImportOptions() => ShowImportOptions = !ShowImportOptions;
     public bool CanImport => !IsImporting && Plan is { CanImport: true } p && p.Count == SelectedCount && SelectedCount > 0;
     public string? Problem => SelectedCount == 0 ? null : Plan?.Problem;
     public bool HasProblem => Problem != null;
@@ -665,7 +693,7 @@ public sealed partial class CameraViewModel : ObservableObject
     public bool ShowNoCaptures => IsOpen && _status.State == CameraState.Connected && _items.Count == 0;
     public string ConnectTitle => _status.State == CameraState.Unavailable ? "Camera import is not available" : "Connect the camera";
     public string ConnectText => _status.State == CameraState.Unavailable ? _status.Message ?? ""
-        : "Connect the Light L16 with its USB cable and switch it on. Lux finds it by itself and lists the captures on it, grouped by day, with the new ones selected. "
+        : "Connect the Light L16 with its USB cable and switch it on, or turn on Wi-Fi transfer on the camera. Lux finds it by itself and lists the captures on it, grouped by day, with the new ones selected. "
           + "Lux only reads from the camera: nothing on it is changed or deleted.";
     public string WaitingText => _status.State == CameraState.Connecting ? "Opening the camera…"
         : $"Reading the camera's list of files. The camera sends it all at once: about {Math.Round(_status.ExpectedFileListSeconds ?? 20)} seconds.";
@@ -690,7 +718,7 @@ public sealed partial class CameraViewModel : ObservableObject
 
     void RaiseState()
     {
-        OnPropertyChanged(nameof(Status)); OnPropertyChanged(nameof(State)); OnPropertyChanged(nameof(IsOpen)); OnPropertyChanged(nameof(StateTitle));
+        OnPropertyChanged(nameof(Status)); OnPropertyChanged(nameof(State)); OnPropertyChanged(nameof(IsOpen)); OnPropertyChanged(nameof(StateTitle)); OnPropertyChanged(nameof(ConnectedText)); OnPropertyChanged(nameof(ConnectedLead)); OnPropertyChanged(nameof(SerialTip));
         OnPropertyChanged(nameof(StateLine)); OnPropertyChanged(nameof(IsListing)); OnPropertyChanged(nameof(ListingIndeterminate)); OnPropertyChanged(nameof(ListingProgress));
         OnPropertyChanged(nameof(CanRetry)); OnPropertyChanged(nameof(CanReread)); OnPropertyChanged(nameof(IsWarning)); OnPropertyChanged(nameof(IsNewFilter));
         OnPropertyChanged(nameof(IsAllFilter)); OnPropertyChanged(nameof(IsSinceFilter)); OnPropertyChanged(nameof(NewCount)); OnPropertyChanged(nameof(NewLabel));

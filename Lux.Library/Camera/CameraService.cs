@@ -136,7 +136,7 @@ public sealed class CameraService : ICameraService, ICameraImporter
                 return new CameraStatus
                 {
                     State = _state, Message = _message, DeviceName = _info?.DisplayName, Serial = _info is { Serial.Length: > 0 } i ? i.Serial : null,
-                    BatteryPercent = _info?.BatteryPercent, NotLightL16 = _info is { } inf && !inf.IsLightL16,
+                    BatteryPercent = _info?.BatteryPercent, OverWifi = _cand?.Port.StartsWith(Lux.Engine.Mtp.Wifi.WifiBackend.PortPrefix, StringComparison.Ordinal) == true, NotLightL16 = _info is { } inf && !inf.IsLightL16,
                     Phase = _phase, Listed = _listed, ListTotal = _listTotal, PhaseStartedUtc = _phaseStarted,
                     ExpectedFileListSeconds = _current?.FileListSeconds ?? TypicalFileListSeconds,
                     CheckingEarlierList = _state == CameraState.Listing && _current is { Checking: true },

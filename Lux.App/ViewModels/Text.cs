@@ -27,6 +27,8 @@ public static class Text
     public static string ShortDateTime(DateTime? t) => t is { } v ? v.ToString("d MMM HH:mm", En) : "—";
     public static string LongDateTime(DateTime? t) => t is { } v ? v.ToString("d MMM yyyy HH:mm", En) : "No capture time";
     public static string Day(DateOnly? d) => d is { } v ? v.ToString("d MMMM yyyy", En) : "No capture time";
+    /// <summary>"Friday, 5 December 2026" (the Library timeline's day headings).</summary>
+    public static string LongDay(DateOnly? d) => d is { } v ? v.ToString("dddd, d MMMM yyyy", En) : "No capture time";
     public static string Time(DateTime t) => t.ToLocalTime().ToString("HH:mm", En);
 
     public static string Count(int n, string one, string many) => n == 1 ? $"1 {one}" : $"{n.ToString("#,0", En)} {many}";

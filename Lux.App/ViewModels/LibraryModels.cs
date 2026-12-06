@@ -33,6 +33,10 @@ public sealed class TreeNodeViewModel : ObservableObject
     public TreeNodeViewModel? Parent { get; init; }
     /// <summary>An extra line for the tooltip. For a folder that cannot be found, it says why and what to do.</summary>
     public string? Note { get; init; }
+    /// <summary>The label as the tree shows it: section headings in capitals.</summary>
+    /// <summary>The "i" marker's sentence beside a jargon smart filter; null for none.</summary>
+    public string? InfoTip { get; init; }
+    public string ShownLabel => IsGroup ? Label.ToUpperInvariant() : Label;
     public string ToolTipText => Note is null ? Path ?? Label : (Path ?? Label) + "\n" + Note;
 
     public bool HasChildren { get; internal set; }
@@ -53,6 +57,24 @@ public sealed class TreeNodeViewModel : ObservableObject
     public string AccessibleName => (CountText.Length > 0 ? $"{Label}, {CountText} captures" : Label) + (HasChildren ? (IsExpanded ? ", expanded" : ", collapsed") : "");
 }
 
+/// <summary>One plain sentence for the Library's jargon (the small "i" markers).</summary>
+public static class LibraryTips
+{
+    public const string Depth = "Ready means the depth map is made, so refocus and blur work at once.";
+    public const string NotAnalyzed = "Lux has not worked out this photo's depth yet. It does so in the background; refocus and blur need it.";
+    public const string LowLight = "In low light the L16 takes several frames and stacks them into one cleaner photo.";
+    public const string FullDetail = "A full-size render is kept on this computer, so full-size exports and zooming start at once. It takes more space.";
+    public const string CacheLevel = "13 MP is the working copy Lux keeps for editing; Full keeps the whole 52 MP render ready.";
+
+    public static string? For(SmartFilter? f) => f switch
+    {
+        SmartFilter.NotAnalysed => NotAnalyzed,
+        SmartFilter.Stacked => LowLight,
+        SmartFilter.FullDetail => FullDetail,
+        _ => null,
+    };
+}
+
 /// <summary>A filter chip above the browse views (exclusive: one is on).</summary>
 public sealed class ChipViewModel : ObservableObject
 {
@@ -68,6 +90,7 @@ public sealed class ChipViewModel : ObservableObject
 
     public SmartFilter? Filter { get; }
     public int? MinRating { get; }
+    public string? InfoTip => LibraryTips.For(Filter);
     public string BaseLabel => Filter switch
     {
         SmartFilter.NotAnalysed => "Not analyzed",

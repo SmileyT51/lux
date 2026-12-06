@@ -112,8 +112,10 @@ public sealed class CameraTests
         await r.SettleThumbsAsync();
         Assert.Equal(214, vm.Status.Captures);
         Assert.Equal(38, vm.Status.New);
-        Assert.Equal("Light L16 · connected over USB", vm.StateTitle);
-        Assert.Equal("LFCL0000DEMO0001 · 214 captures on the camera · 38 not yet imported · battery 80 %", vm.StateLine);
+        Assert.Equal("Light L16", vm.StateTitle);
+        Assert.Equal("Connected over USB", vm.ConnectedText);
+        Assert.Equal("Serial number LFCL0000DEMO0001", vm.SerialTip);
+        Assert.Equal("214 photos on the camera · 38 not imported · battery 80 %", vm.StateLine);
         Assert.Equal("Light L16 connected · 38 new", r.H.Vm.StatusDevice);
         Assert.Equal("New · 38", vm.NewLabel);
         Assert.Equal("All · 214", vm.AllLabel);
@@ -128,7 +130,7 @@ public sealed class CameraTests
         await r.H.SettleAsync();
         Assert.Equal(38, vm.SelectedCount);
         Assert.Equal("38 of 38 new captures selected", r.H.Vm.StatusLeft);
-        Assert.Equal("Import 38 captures", vm.ImportButtonText);
+        Assert.Equal("Import 38 photos", vm.ImportButtonText);
         Assert.True(vm.CanImport);
 
         // the design's state: 14 of them selected
@@ -139,7 +141,7 @@ public sealed class CameraTests
         await vm.UpdatePlanAsync();
         await r.H.SettleAsync();
         Assert.Equal("14 of 38 new captures selected", r.H.Vm.StatusLeft);
-        Assert.StartsWith("Import 14 selected · ", vm.ImportTitle);
+        Assert.StartsWith("14 photos selected · ", vm.ImportTitle);
         Shot(r, "m5-04b-connected-14-selected");
 
         // the status bar on the Library page says it too
@@ -291,9 +293,11 @@ public sealed class CameraTests
         foreach (var i in pick) vm.Toggle(i, false);
         await vm.UpdatePlanAsync();
         Assert.True(vm.CanImport, vm.Problem);
-        Assert.Equal("Import 12 captures", vm.ImportButtonText);
+        Assert.Equal("Import 12 photos", vm.ImportButtonText);
         Assert.Equal(2, vm.Plan!.Folders.Count);
         Assert.Contains("2 day folders", vm.FolderPreview);
+        Assert.StartsWith("To ", vm.ImportSummary);
+        Assert.Contains(", one folder per day · analyzed after copying", vm.ImportSummary);
         vm.ImportCommand.Execute(null);
         await r.H.SettleAsync();
         var job = r.H.Lib.Jobs.GetJobs().Single(j => j.Kind == JobKind.Import);
@@ -693,4 +697,3 @@ public sealed class CameraTests
         Assert.Null(await svc.GetPreviewAsync(other));
     }
 }
-

@@ -4,6 +4,60 @@
              xmlns:v="using:Lux.App.Views"
              x:Class="Lux.App.Views.LibraryView"
              x:DataType="vm:LibraryViewModel">
+  <UserControl.Styles>
+    <!-- the tree as a calm list: 40 px rows, section headings in small muted capitals, counts in mono -->
+    <Style Selector="Border.tree">
+      <Setter Property="Background" Value="{DynamicResource LuxSidebar}" />
+    </Style>
+    <Style Selector="Button.tree">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
+    </Style>
+    <Style Selector="Button.tree:pointerover, Button.tree.selected">
+      <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
+    </Style>
+    <Style Selector="Button.tree.group">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="TextBlock.treelabel">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBlock.treelabel.root">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.treelabel.group">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.9" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextMuted}" />
+    </Style>
+    <Style Selector="TextBlock.treecount">
+      <Setter Property="FontFamily" Value="{DynamicResource LuxMonoFont}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource LuxTextMuted}" />
+    </Style>
+    <!-- the page title row and the chips sit on the page ground, without bars -->
+    <Style Selector="Border.toolbar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="24,20,24,10" />
+    </Style>
+    <Style Selector="Border.chipbar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="24,0,24,8" />
+    </Style>
+    <Style Selector="Border.selectionbar">
+      <Setter Property="Margin" Value="24,4,24,4" />
+      <Setter Property="CornerRadius" Value="{DynamicResource LuxRadiusCard}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="16,6" />
+    </Style>
+  </UserControl.Styles>
   <Grid ColumnDefinitions="Auto,*,Auto">
     <!-- ================================================================ folder tree, albums, smart filters -->
     <Border Classes="tree" Width="{DynamicResource LuxTreeWidth}">
@@ -18,7 +72,7 @@
           </Button>
         </Border>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-          <ItemsControl x:Name="TreeItems" ItemsSource="{Binding Tree}" Margin="0,0,0,8" AutomationProperties.Name="Folders, albums and smart filters">
+          <ItemsControl x:Name="TreeItems" ItemsSource="{Binding Tree}" Margin="8,4,14,12" AutomationProperties.Name="Folders, albums and smart filters">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:TreeNodeViewModel">
                 <Panel IsVisible="{Binding IsShown}">
@@ -28,9 +82,13 @@
                           CommandParameter="{Binding}" DragDrop.AllowDrop="{Binding IsAlbum}"
                           AutomationProperties.Name="{Binding AccessibleName}">
                     <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock Classes="treelabel" Classes.root="{Binding IsRoot}" Classes.folder="{Binding IsFolder}" Classes.group="{Binding IsGroup}"
-                                 Classes.newalbum="{Binding IsNewAlbum}" Text="{Binding Label}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Classes="mono small secondary" Text="{Binding CountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="info" Margin="6,0,0,0" Focusable="False" ToolTip.Tip="{Binding InfoTip}"
+                                IsVisible="{Binding InfoTip, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="treelabel" Classes.root="{Binding IsRoot}" Classes.folder="{Binding IsFolder}" Classes.group="{Binding IsGroup}"
+                                   Classes.newalbum="{Binding IsNewAlbum}" Text="{Binding ShownLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                      <TextBlock Grid.Column="1" Classes="treecount" Text="{Binding CountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
                     </Grid>
                   </Button>
                   <Button Classes="chevron" IsVisible="{Binding HasChildren}" Margin="{Binding ChevronMargin}" HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -50,26 +108,29 @@
          (the bars act on the grid: they give way while the Animate panel's preview covers it) -->
     <DockPanel Grid.Column="1">
       <Border Classes="toolbar" DockPanel.Dock="Top" IsVisible="{Binding ShowBrowseBars}">
-        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
-          <TextBlock Classes="strong" Text="{Binding ScopeTitle}" VerticalAlignment="Center" MaxWidth="320" />
-          <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding CountsText}" VerticalAlignment="Center" Margin="12,0,0,0" />
-          <Button Grid.Column="3" x:Name="SortButton" Classes="ghost" Content="{Binding SortLabel}" ToolTip.Tip="Change the order">
-            <Button.Flyout>
-              <MenuFlyout ItemsSource="{Binding SortChoices}" Placement="BottomEdgeAlignedRight">
-                <MenuFlyout.ItemContainerTheme>
-                  <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:SortChoice">
-                    <Setter Property="Header" Value="{Binding Label}" />
-                    <Setter Property="Command" Value="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ApplySortCommand}" />
-                    <Setter Property="CommandParameter" Value="{Binding}" />
-                  </ControlTheme>
-                </MenuFlyout.ItemContainerTheme>
-              </MenuFlyout>
-            </Button.Flyout>
-          </Button>
-          <TextBlock Grid.Column="4" Classes="secondary" Text="Size" VerticalAlignment="Center" Margin="12,0,8,0" IsVisible="{Binding ShowSizeSlider}" />
-          <Slider Grid.Column="5" Width="130" Minimum="{Binding MinThumbSize}" Maximum="{Binding MaxThumbSize}" Value="{Binding ThumbSize}"
-                  IsVisible="{Binding ShowSizeSlider}" SmallChange="10" LargeChange="40" AutomationProperties.Name="Thumbnail size" />
-        </Grid>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button x:Name="SortButton" Classes="ghost" Content="{Binding SortLabel}" ToolTip.Tip="Change the order">
+              <Button.Flyout>
+                <MenuFlyout ItemsSource="{Binding SortChoices}" Placement="BottomEdgeAlignedRight">
+                  <MenuFlyout.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:SortChoice">
+                      <Setter Property="Header" Value="{Binding Label}" />
+                      <Setter Property="Command" Value="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ApplySortCommand}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                    </ControlTheme>
+                  </MenuFlyout.ItemContainerTheme>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <TextBlock Classes="secondary" Text="Size" VerticalAlignment="Center" Margin="12,0,8,0" IsVisible="{Binding ShowSizeSlider}" />
+            <Slider Width="100" Minimum="{Binding MinThumbSize}" Maximum="{Binding MaxThumbSize}" Value="{Binding ThumbSize}"
+                    IsVisible="{Binding ShowSizeSlider}" SmallChange="10" LargeChange="40" AutomationProperties.Name="Thumbnail size" />
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Left" Text="{Binding ScopeTitle}" FontSize="26" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding CountsText}" FontSize="14" Foreground="{DynamicResource LuxTextMuted}" VerticalAlignment="Center" Margin="12,4,12,0"
+                     TextTrimming="CharacterEllipsis" />
+        </DockPanel>
       </Border>
       <Border Classes="chipbar" DockPanel.Dock="Top" IsVisible="{Binding ShowBrowseBars}">
         <ItemsControl ItemsSource="{Binding Chips}" AutomationProperties.Name="Quick filters">
@@ -78,19 +139,23 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ChipViewModel">
-              <Button Classes="chip" Classes.on="{Binding IsOn}" Content="{Binding Label}" Margin="0,0,8,0"
-                      Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).SelectChipCommand}" CommandParameter="{Binding}" />
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,8,6">
+                <Button Classes="chip" Classes.on="{Binding IsOn}" Content="{Binding Label}"
+                        Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).SelectChipCommand}" CommandParameter="{Binding}" />
+                <Button Classes="info" Focusable="False" ToolTip.Tip="{Binding InfoTip}" IsVisible="{Binding InfoTip, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </Border>
       <Border Classes="selectionbar" DockPanel.Dock="Top" IsVisible="{Binding ShowSelectionBar}">
-        <Grid ColumnDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*">
           <TextBlock Classes="strong" Text="{Binding SelectionTitle}" VerticalAlignment="Center" />
-          <WrapPanel Grid.Column="2" Orientation="Horizontal">
+          <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
             <WrapPanel.Styles>
-              <Style Selector="Button"><Setter Property="Margin" Value="8,0,0,0" /></Style>
+              <Style Selector="Button"><Setter Property="Margin" Value="8,3,0,3" /></Style>
             </WrapPanel.Styles>
+            <Button Classes="info" Focusable="False" VerticalAlignment="Center" ToolTip.Tip="{x:Static vm:LibraryTips.FullDetail}" />
             <Button Classes="accent" Content="Upgrade to full detail" Command="{Binding UpgradeSelectedCommand}"
                     ToolTip.Tip="Keep a full-detail render of the selected captures: full-size exports and zoomed views start at once" />
             <Button Content="Release full detail" Command="{Binding ReleaseSelectedCommand}" ToolTip.Tip="Go back to the 13 MP working copy and free the space" />
