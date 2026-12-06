@@ -66,14 +66,23 @@ if [[ "$RID" == osx-* ]]; then
   mv "$WORK/app" "$BUNDLE/Contents/MacOS"
   # Only executables and libraries can stay in Contents/MacOS: the signature of the bundle does not accept other files there.
   for f in "$BUNDLE/Contents/MacOS"/*; do
-    case "$(basename "$f")" in lux-app|lux-light|*.dylib) ;; *) mv "$f" "$BUNDLE/Contents/Resources/" ;; esac
+    case "$(basename "$f")" in lux-app|lux-light|adb|*.dylib) ;; *) mv "$f" "$BUNDLE/Contents/Resources/" ;; esac
   done
   cp Lux.App/Assets/Icon/lux.icns "$BUNDLE/Contents/Resources/lux.icns"
+  # adb (Android platform-tools, Apache 2.0) so camera import works without installing anything: ADB_SRC or the adb on PATH
+  ADB_SRC="${ADB_SRC:-$(command -v adb || true)}"
+  if [ -n "$ADB_SRC" ]; then
+    ADB_SRC="$(readlink -f "$ADB_SRC")"
+    ARCH="${RID#osx-}"; [ "$ARCH" = x64 ] && ARCH=x86_64
+    lipo -thin "$ARCH" "$ADB_SRC" -output "$BUNDLE/Contents/MacOS/adb" 2>/dev/null || cp "$ADB_SRC" "$BUNDLE/Contents/MacOS/adb"
+    chmod +x "$BUNDLE/Contents/MacOS/adb"
+  else echo "== WARNING: no adb found, camera import will need adb installed (set ADB_SRC)"; fi
   sed "s/@VERSION@/$VERSION/g" packaging/Info.plist > "$BUNDLE/Contents/Info.plist"
   APPDIR="$WORK/bundle"
   if command -v codesign >/dev/null 2>&1; then
     # Sign the libraries first, then the executables, then the bundle.
     find "$BUNDLE/Contents/MacOS" "$WORK/cli" -name '*.dylib' -exec codesign --force -s - {} \;
+    [ -f "$BUNDLE/Contents/MacOS/adb" ] && codesign --force -s - "$BUNDLE/Contents/MacOS/adb"
     codesign --force -s - "$WORK/cli/lux-light" "$BUNDLE/Contents/MacOS/lux-light" "$BUNDLE/Contents/MacOS/lux-app"
     codesign --force -s - "$BUNDLE"
     codesign --verify --strict "$BUNDLE"
@@ -95,6 +104,13 @@ archive "lux-v$VERSION-$RID" "$APPDIR"
 archive "lux-light-v$VERSION-$RID" "$WORK/cli"
 
 if [[ "$RID" == osx-* ]]; then
+  # the disk image: Lux.app next to a link to /Applications
+  if command -v hdiutil >/dev/null 2>&1; then
+    DMGDIR="$WORK/dmg"; rm -rf "$DMGDIR"; mkdir -p "$DMGDIR"
+    cp -R "$BUNDLE" "$DMGDIR/"; ln -s /Applications "$DMGDIR/Applications"
+    rm -f "$OUT/Lux-$VERSION-$RID.dmg"
+    hdiutil create -quiet -volname "Lux" -srcfolder "$DMGDIR" -format UDZO "$OUT/Lux-$VERSION-$RID.dmg"
+  fi
   [ -n "${SIGNED:-}" ] || echo "== NOT SIGNED: on a Mac, unpack the archives and run 'codesign --force -s -' on each .dylib, on lux-light and lux-app, then on Lux.app"
   echo "== done: $OUT"; ls -l "$OUT"; exit 0
 fi

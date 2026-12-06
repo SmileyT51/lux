@@ -50,6 +50,8 @@ public sealed record CameraStatus
     public int? BatteryPercent { get; init; }
     /// <summary>Plain-language detail for <see cref="CameraState.Busy"/>, <see cref="CameraState.Error"/> and <see cref="CameraState.Unavailable"/>.</summary>
     public string? Message { get; init; }
+    /// <summary>A heading for the problem card that fits <see cref="Message"/> (null: the standard heading of the state).</summary>
+    public string? Title { get; init; }
     /// <summary>The camera is connected over Wi-Fi (else over a USB cable).</summary>
     public bool OverWifi { get; init; }
     /// <summary>The camera that is open is not a Light L16 (its captures, if any, are still listed).</summary>

@@ -198,7 +198,7 @@ public sealed partial class CameraViewModel : ObservableObject
     public CameraState State => _status.State;
     public bool IsOpen => _status.IsOpen;
 
-    public string StateTitle => _status.State switch
+    public string StateTitle => _status.Title is { Length: > 0 } t && _status.State is CameraState.Busy or CameraState.Error ? t : _status.State switch
     {
         CameraState.Unavailable => "Camera import is not available",
         CameraState.NotConnected => "No camera connected",

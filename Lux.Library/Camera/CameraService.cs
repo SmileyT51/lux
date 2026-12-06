@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Lux.Engine.Mtp;
+using Lux.Engine.Mtp.Adb;
 using Lux.Engine.Session;
 
 namespace Lux.Library.Camera;
@@ -82,6 +83,7 @@ public sealed class CameraService : ICameraService, ICameraImporter
     // state (under _gate)
     CameraState _state;
     string? _message;
+    string? _title;
     MtpDeviceInfo? _info;
     Listing? _current;
     CameraListingPhase _phase;
@@ -135,7 +137,7 @@ public sealed class CameraService : ICameraService, ICameraImporter
                 var items = IsOpenLocked ? _current?.Items : null;
                 return new CameraStatus
                 {
-                    State = _state, Message = _message, DeviceName = _info?.DisplayName, Serial = _info is { Serial.Length: > 0 } i ? i.Serial : null,
+                    State = _state, Message = _message, Title = _title, DeviceName = _info?.DisplayName, Serial = _info is { Serial.Length: > 0 } i ? i.Serial : null,
                     BatteryPercent = _info?.BatteryPercent, OverWifi = _cand?.Port.StartsWith(Lux.Engine.Mtp.Wifi.WifiBackend.PortPrefix, StringComparison.Ordinal) == true, NotLightL16 = _info is { } inf && !inf.IsLightL16,
                     Phase = _phase, Listed = _listed, ListTotal = _listTotal, PhaseStartedUtc = _phaseStarted,
                     ExpectedFileListSeconds = _current?.FileListSeconds ?? TypicalFileListSeconds,
@@ -159,12 +161,12 @@ public sealed class CameraService : ICameraService, ICameraImporter
 
     void RaiseCaptures(CameraCapturesChangedEventArgs e) { try { CapturesChanged?.Invoke(this, e); } catch (Exception x) { Log("captures subscriber: " + x.Message); } }
 
-    void SetState(CameraState state, string? message = null, CameraListingPhase phase = CameraListingPhase.None)
+    void SetState(CameraState state, string? message = null, CameraListingPhase phase = CameraListingPhase.None, string? title = null)
     {
         lock (_gate)
         {
-            if (_state == state && _message == message && _phase == phase) return;
-            _state = state; _message = message;
+            if (_state == state && _message == message && _title == title && _phase == phase) return;
+            _state = state; _message = message; _title = title;
             if (_phase != phase) { _phase = phase; _phaseStarted = phase == CameraListingPhase.None ? null : DateTime.UtcNow; }
         }
         RaiseStatus();
@@ -213,7 +215,11 @@ public sealed class CameraService : ICameraService, ICameraImporter
         }
         if (found.Count == 0)
         {
-            SetState(CameraState.NotConnected);
+            // a phone-like USB device is plugged in but adb does not list it: the camera's USB debugging is off
+            if (UsbProbe.AndroidDevicePresent())
+                SetState(CameraState.Error, "Lux sees the camera on the USB cable, but it does not answer yet. Switch the camera on and wake its screen. "
+                                           + "If this stays, USB debugging is off on the camera (Settings, Developer options).", title: "The camera is connected but not ready");
+            else SetState(CameraState.NotConnected);
             return;
         }
         CameraState st; DateTime retry;
@@ -252,7 +258,9 @@ public sealed class CameraService : ICameraService, ICameraImporter
             StartListing(relist: false);
             return;
         }
-        if (busy is not null)
+        if (busy is not null && busy.Message.StartsWith("Allow USB debugging", StringComparison.Ordinal))
+            SetState(CameraState.Busy, "Look at the camera's screen and tap \"Allow\" (tick \"Always allow from this computer\" first, so it asks only once).", title: "Allow this Mac on the camera");
+        else if (busy is not null)
             SetState(CameraState.Busy, "Another program is using the camera, often the desktop's file manager, which opens cameras by itself. Close it there "
                                        + "or unmount the camera, and Lux connects by itself.");
         else

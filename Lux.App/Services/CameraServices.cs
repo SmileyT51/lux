@@ -76,6 +76,7 @@ public sealed class CameraDeviceStatus : IDeviceStatus
         {
             CameraState.Unavailable or CameraState.NotConnected => "No camera connected",
             CameraState.Connecting => "Opening the camera",
+            CameraState.Busy or CameraState.Error when s.Title is { Length: > 0 } t => t,
             CameraState.Busy => "Camera in use by another program",
             CameraState.Error => "The camera could not be read",
             _ when s.IsImporting => $"{name} connected · importing",

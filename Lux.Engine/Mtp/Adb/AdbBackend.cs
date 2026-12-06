@@ -71,13 +71,16 @@ internal static class Adb
 {
     static readonly Lazy<string?> _path = new(Find);
 
-    /// <summary>The adb program: $LUX_ADB, then PATH, then the usual install places (Homebrew, Android Studio). Null when none is there.</summary>
+    /// <summary>The adb program: $LUX_ADB, the copy next to the app, then PATH, then the usual install places (Homebrew, Android Studio). Null when none is there.</summary>
     public static string? Path => _path.Value;
 
     static string? Find()
     {
         string exe = OperatingSystem.IsWindows() ? "adb.exe" : "adb";
         if (Environment.GetEnvironmentVariable("LUX_ADB") is { Length: > 0 } env && File.Exists(env)) return env;
+        // the adb that ships inside the app (macOS bundle: next to lux-app)
+        string own = System.IO.Path.Combine(AppContext.BaseDirectory, exe);
+        if (File.Exists(own)) return own;
         var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(System.IO.Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries).ToList();
         // an app started from the Finder or the Dock has a short PATH without Homebrew
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

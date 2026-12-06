@@ -458,7 +458,10 @@
           <!-- bottom: Export…, then Animate… and Revert side by side (simple by default: "All tools" shows the rest; only the controls hide, edits stay) -->
           <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource LuxLineDark}" BorderThickness="0,1,0,0" Padding="20,14">
             <StackPanel Spacing="8">
-              <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="44" Content="Export…" Command="{Binding OpenExportCommand}"
+              <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="44" Content="Save to Photos" Command="{Binding SaveToPhotosCommand}"
+                      IsVisible="{Binding CanSaveToPhotos}" IsEnabled="{Binding HasSession}"
+                      ToolTip.Tip="Put this photo, as it is shown, into your Photos library. Change it here again whenever you like and save it anew." />
+              <Button Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="36" Content="Export…" Command="{Binding OpenExportCommand}"
                       IsEnabled="{Binding HasSession}" ToolTip.Tip="Export this photo as it is shown (Ctrl+E)" />
               <UniformGrid Rows="1">
                 <Button x:Name="AnimateButton" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,0" Margin="0,0,4,0" Content="Animate…"

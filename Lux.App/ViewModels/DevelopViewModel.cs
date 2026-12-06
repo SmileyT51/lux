@@ -1072,6 +1072,38 @@ public sealed partial class DevelopViewModel : ObservableObject, IAsyncDisposabl
         }, OpenAnimate) { AskAboutExisting = (n, total) => ExportQuestions.AskAsync(_shell, n, total) };
     }
 
+    // ============================================================================================================ save to Photos
+
+    [ObservableProperty] bool _isSavingToPhotos;
+    /// <summary>The button "Save to Photos" is there on a Mac only.</summary>
+    public bool CanSaveToPhotos => OperatingSystem.IsMacOS();
+
+    /// <summary>Exports the open photo as shown (a full-size JPG with its blur) and puts it into the Photos library.</summary>
+    [RelayCommand]
+    async Task SaveToPhotos()
+    {
+        if (Item is not { } item || Session is not { } s || IsSavingToPhotos) return;
+        IsSavingToPhotos = true;
+        _shell.Notify("Saving to Photos…");
+        string dir = Path.Combine(Path.GetTempPath(), "lux-photos");
+        try
+        {
+            Directory.CreateDirectory(dir);
+            await s.SaveNowAsync().ConfigureAwait(true);
+            var options = s.ExportSettings(new ExportOptions
+            {
+                Formats = new[] { "jpg" }, Level = 0, OutputFolder = dir, IfExists = ExistingFilePolicy.Overwrite,
+                JpegQuality = 95, EmbedColorProfile = true,
+            });
+            var files = await PhotosExport.ExportAsync(_s.Library, item.Id, options, TimeSpan.FromMinutes(10)).ConfigureAwait(true);
+            await PhotosExport.ImportAsync(files).ConfigureAwait(true);
+            foreach (var f in files) { try { File.Delete(f); } catch (IOException) { } }
+            _shell.Notify("Saved to Photos");
+        }
+        catch (IOException e) { _shell.Notify(e.Message); }
+        finally { IsSavingToPhotos = false; }
+    }
+
     // ============================================================================================================ tools
 
     [RelayCommand]
