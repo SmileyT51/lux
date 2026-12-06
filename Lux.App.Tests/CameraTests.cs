@@ -426,6 +426,53 @@ public sealed class CameraTests
     }
 
     [AvaloniaFact]
+    public async Task Home_shows_the_camera_and_import_all_starts_the_import_on_the_camera_page()
+    {
+        await using var r = await OpenAsync("home-import", plugged: false);
+        r.H.Vm.CurrentPage = Page.Home;
+        await PlugAsync(r, true);
+        // Home offers the import itself, so the camera does not take the user away from it
+        Assert.True(r.H.Vm.IsHome);
+        Assert.True(r.H.Vm.HomeCameraNew);
+        Assert.Equal("Import all 38", r.H.Vm.HomeImportAllText);
+        Assert.StartsWith("Your L16 has 38 new photos.", r.H.Vm.HomeSubtitle);
+        Assert.Equal("+35", r.H.Vm.HomeMoreText);   // the background and two small previews, then the rest
+        Assert.Equal("214 photos on the camera", r.H.Vm.CameraCardLine);   // the sidebar card names no cable: it may be Wi-Fi
+        await r.H.SettleAsync(() => r.Vm.Thumbnails.InFlight == 0, 8000);
+        r.H.Shot("home-02-camera-new");
+        r.H.Window.Width = 960; r.H.Window.Height = 600;
+        await r.H.SettleAsync(() => r.Vm.Thumbnails.InFlight == 0, 8000);
+        r.H.Shot("home-02b-camera-new-960");
+        r.H.Window.Width = 1440; r.H.Window.Height = 900;
+
+        Assert.Empty(r.H.Lib.Jobs.GetJobs().Where(j => j.Kind == JobKind.Import));
+        await r.H.Vm.ImportAllCommand.ExecuteAsync(null);
+        Assert.True(r.H.Vm.IsCamera);
+        Assert.Equal(38, r.Vm.SelectedCount);
+        var job = Assert.Single(r.H.Lib.Jobs.GetJobs(), j => j.Kind == JobKind.Import);
+        Assert.Equal(38, job.ItemsTotal ?? 38);
+        Assert.True(r.Vm.IsImporting);
+        // done with it: stop the copy before the rig closes
+        r.Vm.CancelImportCommand.Execute(null);
+        await r.H.SettleAsync(() => r.H.Lib.Jobs.Get(job.Id) is { IsFinished: true }, 10_000, waitThumbnails: false);
+    }
+
+    [AvaloniaFact]
+    public async Task Home_says_when_everything_on_the_camera_is_in_the_library()
+    {
+        await using var r = await OpenAsync("home-nothing-new", new FakeCameraOptions { New = 0 }, plugged: false);
+        r.H.Vm.CurrentPage = Page.Home;
+        await PlugAsync(r, true);
+        Assert.True(r.H.Vm.HomeCameraNoNew);
+        Assert.False(r.H.Vm.HomeCameraNew);
+        Assert.Equal("All photos from your L16 are in the library", r.H.Vm.HomeHeroTitle);
+        r.H.Shot("home-04-camera-nothing-new");
+        r.H.Window.Width = 960; r.H.Window.Height = 600;
+        await r.H.SettleAsync(waitThumbnails: false);
+        r.H.Shot("home-04b-camera-nothing-new-960");
+    }
+
+    [AvaloniaFact]
     public async Task A_camera_connecting_while_a_photo_is_open_in_develop_leaves_the_page_alone()
     {
         await using var r = await OpenAsync("auto-open-develop", plugged: false);
@@ -585,10 +632,11 @@ public sealed class CameraTests
     public async Task First_run_card_opens_the_camera_page()
     {
         await using var r = await OpenAsync("firstrun", connect: false, plugged: false, library: new FakeLibraryOptions { Empty = true, SeedJobs = false });
-        r.H.Vm.CurrentPage = Page.Library;
+        r.H.Vm.CurrentPage = Page.Home;
         await r.H.SettleAsync();
-        Assert.True(r.H.Vm.ShowEmpty);
-        var button = r.H.Window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Open Camera");
+        Assert.True(r.H.Vm.HomeNoCamera);
+        var button = r.H.Window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "HomeOpenCameraButton");
+        Assert.True(button.IsEffectivelyVisible);
         Shot(r, "m5-12-first-run-card");
         button.Command!.Execute(null);
         await r.H.SettleAsync();

@@ -158,7 +158,7 @@ public sealed class Harness : IAsyncDisposable
     public LibraryViewModel Library => Vm.Library;
 
     public static async Task<Harness> CreateAsync(FakeLibraryOptions? options = null, double width = 1440, double height = 900, FakeDevelopOptions? develop = null,
-                                                  Func<FakeLibrary, ICameraService>? camera = null, bool allTools = true)
+                                                  Func<FakeLibrary, ICameraService>? camera = null, bool allTools = true, Page? page = Page.Library)
     {
         TestWindows.CloseStray();
         var lib = new FakeLibrary((options ?? new FakeLibraryOptions()) with { AutoTick = false });
@@ -176,6 +176,8 @@ public sealed class Harness : IAsyncDisposable
         };
         ThumbnailView.Cache = s.Thumbnails;
         var vm = new MainViewModel(s);
+        // the app opens on Home; most tests start on the Library, as the app did before Home (null: the app's own start page)
+        if (page is { } p) vm.CurrentPage = p;
         var win = new MainWindow { DataContext = vm, Width = width, Height = height };
         win.Show();
         await vm.InitializeAsync();

@@ -93,6 +93,7 @@ public sealed class FolderReturnsTests
                 try
                 {
                     await vm.InitializeAsync();
+                    vm.CurrentPage = Page.Library;   // the app opens on Home
                     await s.Library.AddFolderAsync(photos);
                     await s.Library.AddFolderAsync(local);
                     await Settle(win, () => !s.Library.GetFolders().Any(f => f.Scanning) && s.Library.Count(new CaptureQuery()) == all, 600_000, "first scan");
@@ -114,6 +115,7 @@ public sealed class FolderReturnsTests
                 try
                 {
                     await vm.InitializeAsync();
+                    vm.CurrentPage = Page.Library;   // the app opens on Home
                     var lib = vm.Library;
                     long folderId = s.Library.GetFolders().First(f => f.Path == photos).Id;
                     TreeNodeViewModel FolderNode() => lib.Tree.First(n => n.Kind == TreeNodeKind.Folder && n.FolderId == folderId);

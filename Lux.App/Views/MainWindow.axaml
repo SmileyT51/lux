@@ -18,6 +18,8 @@
     <DataTemplate DataType="vm:PatchDialogViewModel"><v:PatchDialog /></DataTemplate>
   </Window.DataTemplates>
   <Window.KeyBindings>
+    <!-- not Ctrl+0: that fits the photo in Edit -->
+    <KeyBinding Gesture="Ctrl+Shift+H" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Home}" />
     <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Library}" />
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Develop}" />
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Queue}" />
@@ -56,6 +58,7 @@
       </NativeMenuItem>
       <NativeMenuItem Header="View">
         <NativeMenu>
+          <NativeMenuItem Header="Home" Gesture="Cmd+Shift+H" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Home}" />
           <NativeMenuItem Header="Library" Gesture="Cmd+D1" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Library}" />
           <NativeMenuItem Header="Edit" Gesture="Cmd+D2" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Develop}" />
           <NativeMenuItem Header="Queue" Gesture="Cmd+D3" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Queue}" />
@@ -131,8 +134,14 @@
               </Grid>
             </Button>
           </StackPanel>
-          <!-- a Home page goes above Library later -->
           <StackPanel x:Name="TabsPanel" Spacing="4">
+            <Button Classes="nav" Classes.selected="{Binding IsHome}" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Home}"
+                    ToolTip.Tip="Home (Ctrl+Shift+H)">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="icon" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M3 11l9 -7l9 7v9a1 1 0 0 1 -1 1h-5v-6h-6v6h-5a1 1 0 0 1 -1 -1z" /></Canvas></Viewbox>
+                <TextBlock Grid.Column="1" Classes="navlabel" Text="Home" Margin="12,0,0,0" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
             <Button Classes="nav" Classes.selected="{Binding IsLibrary}" Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Library}"
                     ToolTip.Tip="Library (Ctrl+1)">
               <Grid ColumnDefinitions="Auto,*,Auto">
@@ -227,8 +236,8 @@
 
       <!-- pages -->
       <Panel>
-        <Panel IsVisible="{Binding ShowEmpty}">
-          <v:EmptyView />
+        <Panel IsVisible="{Binding IsHome}">
+          <v:HomeView x:Name="HomePage" />
         </Panel>
         <Panel IsVisible="{Binding ShowLibraryPage}">
           <v:LibraryView x:Name="LibraryPage" DataContext="{Binding Library}" />
@@ -237,24 +246,25 @@
           <v:DevelopView x:Name="DevelopPage" DataContext="{Binding Develop}" />
           <!-- nothing open: say how to open a photo instead of an empty editor -->
           <Border Background="{DynamicResource LuxGround}" IsVisible="{Binding !Develop.HasItem}">
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420">
-              <StackPanel Spacing="10" IsVisible="{Binding !IsFirstRun}">
-                <TextBlock Classes="heading" Text="Pick a photo to edit" HorizontalAlignment="Center" />
-                <TextBlock Classes="secondary wrap" TextAlignment="Center" Text="Double-click a photo in the Library, or select it and press Enter." />
-                <Button Classes="primary" Content="Open Library" HorizontalAlignment="Center" Margin="0,6,0,0"
-                        Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Library}" />
-              </StackPanel>
-              <StackPanel Spacing="10" IsVisible="{Binding IsFirstRun}">
-                <TextBlock Classes="heading" Text="Add photos first" HorizontalAlignment="Center" />
-                <TextBlock Classes="secondary wrap" TextAlignment="Center" Text="Add a folder of Light L16 captures or import them from the camera, then pick one to edit." />
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,6,0,0">
-                  <Button Classes="primary" Content="Add Folder…" Command="{Binding AddFolderCommand}" />
-                  <Button Content="Import from Camera" Command="{Binding OpenCameraCommand}" />
-                </StackPanel>
-              </StackPanel>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420" IsVisible="{Binding !IsFirstRun}">
+              <TextBlock Classes="heading" Text="Pick a photo to edit" HorizontalAlignment="Center" />
+              <TextBlock Classes="secondary wrap" TextAlignment="Center" Text="Double-click a photo in the Library, or select it and press Enter." />
+              <Button Classes="primary" Content="Open Library" HorizontalAlignment="Center" Margin="0,6,0,0"
+                      Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:Page.Library}" />
             </StackPanel>
           </Border>
         </Panel>
+        <!-- Library or Edit before any folder is added -->
+        <Border Background="{DynamicResource LuxGround}" IsVisible="{Binding ShowAddPhotosFirst}">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420">
+            <TextBlock Classes="heading" Text="Add photos first" HorizontalAlignment="Center" />
+            <TextBlock Classes="secondary wrap" TextAlignment="Center" Text="Add a folder of Light L16 captures or import them from the camera, then pick one to edit." />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,6,0,0">
+              <Button Classes="primary" Content="Add Folder…" Command="{Binding AddFolderCommand}" />
+              <Button Content="Import from Camera" Command="{Binding OpenCameraCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
         <Panel IsVisible="{Binding IsQueue}">
           <v:QueueView DataContext="{Binding Queue}" />
         </Panel>

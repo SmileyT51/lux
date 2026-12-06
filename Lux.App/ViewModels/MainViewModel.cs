@@ -6,9 +6,9 @@ using Lux.Library;
 
 namespace Lux.App.ViewModels;
 
-public enum Page { Library, Develop, Queue, Camera, Settings }
+public enum Page { Home, Library, Develop, Queue, Camera, Settings }
 
-/// <summary>The shell: tabs, the first-run state, dialogs, notices and the status bar.</summary>
+/// <summary>The shell: pages, the first-run state, dialogs, notices and the status bar (the Home page: MainViewModel.Home.cs).</summary>
 public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisposable
 {
     readonly AppServices _s;
@@ -26,6 +26,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
         Camera = new CameraViewModel(s, _events, Notify);
         Camera.StatusTextsChanged += RaiseStatus;
         Camera.StatusTextsChanged += OpenCameraOnConnect;
+        Camera.StatusTextsChanged += RaiseHomeCamera;
         Camera.ImportShown += ids => { if (IsCamera) ShowInLibrary(ids); };   // not when the user went elsewhere meanwhile
         Camera.PropertyChanged += (_, e) =>
         {
@@ -110,22 +111,22 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
             Library.Descending = desc;
         }
         await Library.RefreshTreeAsync().ConfigureAwait(true);
-        if (Enum.TryParse<Page>(_s.Library.Settings.GetValue("window.page"), out var p) && p != Page.Settings) CurrentPage = p;
     }
 
     // ============================================================================================================ pages
 
-    [ObservableProperty] Page _currentPage = Page.Library;
+    /// <summary>The app opens on Home, every time.</summary>
+    [ObservableProperty] Page _currentPage = Page.Home;
 
     partial void OnCurrentPageChanged(Page oldValue, Page value)
     {
         // a Develop tool belongs to its page: leaving the page ends it, so its option bar is not there on return
         if (oldValue == Page.Develop && value != Page.Develop) Develop.EndTool();
-        OnPropertyChanged(nameof(IsLibrary)); OnPropertyChanged(nameof(IsDevelop)); OnPropertyChanged(nameof(IsQueue));
+        OnPropertyChanged(nameof(IsHome)); OnPropertyChanged(nameof(IsLibrary)); OnPropertyChanged(nameof(IsDevelop)); OnPropertyChanged(nameof(IsQueue));
         OnPropertyChanged(nameof(IsCamera)); OnPropertyChanged(nameof(IsSettings)); OnPropertyChanged(nameof(ShowLibraryTools));
-        OnPropertyChanged(nameof(ShowToolbar)); OnPropertyChanged(nameof(ShowEmpty)); OnPropertyChanged(nameof(ShowLibraryPage));
+        OnPropertyChanged(nameof(ShowToolbar)); OnPropertyChanged(nameof(ShowAddPhotosFirst)); OnPropertyChanged(nameof(ShowLibraryPage));
         RaiseStatus();
-        _s.Library.Settings.SetValue("window.page", value.ToString());
+        if (value == Page.Home) OnPropertyChanged(nameof(Greeting));
         if (value == Page.Settings)
         {
             Settings ??= new SettingsViewModel(_s, this, Queue, AddFolderAsync);
@@ -134,6 +135,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
         }
     }
 
+    public bool IsHome => CurrentPage == Page.Home;
     public bool IsLibrary => CurrentPage == Page.Library;
     public bool IsDevelop => CurrentPage == Page.Develop;
     public bool IsQueue => CurrentPage == Page.Queue;
@@ -143,7 +145,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     public bool ShowLibraryTools => IsLibrary && !IsFirstRun && !Library.IsAnimateOpen;
     /// <summary>The slim toolbar above the page: Library's tools, or Edit's capture name and view modes while a photo is open.</summary>
     public bool ShowToolbar => ShowLibraryTools || (IsDevelop && Develop.HasItem);
-    public bool ShowEmpty => IsLibrary && IsFirstRun;
+    /// <summary>Library or Edit before any folder is added: how to add photos.</summary>
+    public bool ShowAddPhotosFirst => (IsLibrary || IsDevelop) && IsFirstRun;
     public bool ShowLibraryPage => IsLibrary && !IsFirstRun;
     public string QueueTabLabel => Queue.TabLabel;
 
@@ -170,8 +173,9 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     [ObservableProperty] bool _isFirstRun;
     partial void OnIsFirstRunChanged(bool value)
     {
-        OnPropertyChanged(nameof(ShowLibraryTools)); OnPropertyChanged(nameof(ShowToolbar)); OnPropertyChanged(nameof(ShowEmpty)); OnPropertyChanged(nameof(ShowLibraryPage));
+        OnPropertyChanged(nameof(ShowLibraryTools)); OnPropertyChanged(nameof(ShowToolbar)); OnPropertyChanged(nameof(ShowAddPhotosFirst)); OnPropertyChanged(nameof(ShowLibraryPage));
         RaiseStatus();
+        RaiseHomeLibrary();
     }
 
     [RelayCommand]
@@ -254,7 +258,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     /// <summary>
     /// A camera that connects with captures not yet in the library brings the Camera page forward, with the New filter and every new capture
     /// ticked, so one click on Import takes them. It is decided once per connection, when the camera is listed (not while it is still being read,
-    /// so no capture arrives unticked afterwards), and not while a photo is open in Develop or a dialog is showing: then the status bar's
+    /// so no capture arrives unticked afterwards), and not from Home (its camera card offers the import) nor while a photo is open in Develop or a
+    /// dialog is showing: then the status bar's
     /// "connected · 38 new" is the only sign, and the page stays as it is when the user leaves Develop. Unplugging ends the connection.
     /// </summary>
     void OpenCameraOnConnect()
@@ -263,7 +268,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
         if (st.State is CameraState.NotConnected or CameraState.Unavailable) { _cameraSeen = false; return; }
         if (_cameraSeen || st.State != CameraState.Connected) return;
         _cameraSeen = true;   // decided once, when the camera is first listed: new captures later in the same connection do not move the page
-        if (st.New == 0 || st.IsImporting || IsCamera || IsDialogOpen || (IsDevelop && Develop.Item != null) || _s.Library.Settings.GetValue(OpenCameraKey) == "false") return;
+        if (st.New == 0 || st.IsImporting || IsCamera || IsHome || IsDialogOpen || (IsDevelop && Develop.Item != null) || _s.Library.Settings.GetValue(OpenCameraKey) == "false") return;
         CurrentPage = Page.Camera;
         Camera.SelectAllNew();
     }
@@ -329,6 +334,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
         _stats = stats;
         IsFirstRun = folders == 0;
         RaiseStatus();
+        RaiseHomeLibrary();
+        await RefreshRecentAsync().ConfigureAwait(true);
     }
 
     void RaiseStatus()
@@ -347,9 +354,10 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     public string CameraCardTitle => Camera.Status.IsOpen ? $"{Camera.Status.DeviceName ?? "Camera"} connected" : "No camera";
     public string CameraCardLine => Camera.Status switch
     {
-        { IsOpen: true } s => "USB · " + Text.Count(s.Captures, "photo", "photos"),
+        // the status does not say whether the camera came over USB or Wi-Fi, so neither is named
+        { IsOpen: true } s => Text.Count(s.Captures, "photo", "photos") + " on the camera",
         { State: CameraState.Connecting or CameraState.Busy or CameraState.Error } s => CameraDeviceStatus.Describe(s),
-        _ => "Plug in the L16 by USB",
+        _ => "Plug in by USB or turn on Wi-Fi transfer",
     };
 
     public string StatusLeft

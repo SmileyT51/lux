@@ -679,7 +679,7 @@ public sealed class GapsErrorStatesUiTests
     {
         await using (var e = await Harness.CreateAsync(new FakeLibraryOptions { Empty = true, SeedJobs = false }))
         {
-            Assert.True(e.Vm.ShowEmpty);
+            Assert.True(e.Vm.ShowAddPhotosFirst);
             Shot(e, "gaps-04a-no-library-folders");
             Record("no library folders", string.Join(" | ", e.Window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.Length > 30).Select(t => t.Text).Take(3)));
         }

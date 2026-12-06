@@ -73,6 +73,7 @@ public sealed class RealDepthTests
         try
         {
             await vm.InitializeAsync();
+            vm.CurrentPage = Page.Library;   // the app opens on Home
             await s.Library.AddFolderAsync(folder);
             var pointer = Path.Combine(appData, "context-store-folder.txt");
 

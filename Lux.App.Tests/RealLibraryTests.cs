@@ -46,6 +46,7 @@ public sealed class RealLibraryTests
         try
         {
             await vm.InitializeAsync();
+            vm.CurrentPage = Page.Library;   // the app opens on Home
             foreach (var f in folders)
                 if (!s.Library.GetFolders().Any(x => string.Equals(x.Path.TrimEnd('/'), f.TrimEnd('/'), StringComparison.Ordinal)))
                     await s.Library.AddFolderAsync(f);

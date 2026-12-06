@@ -326,7 +326,7 @@ public sealed class InteractionTests
     public async Task First_run_add_folder_flow()
     {
         await using var h = await Harness.CreateAsync(new FakeLibraryOptions { Empty = true });
-        Assert.True(h.Vm.ShowEmpty);
+        Assert.True(h.Vm.ShowAddPhotosFirst);
         h.Platform.NextFolder = "/fake/Pictures/New";
         await h.Vm.AddFolderCommand.ExecuteAsync(null);
         await h.SettleAsync(() => !h.Vm.IsFirstRun);

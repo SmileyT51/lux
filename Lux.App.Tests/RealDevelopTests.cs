@@ -69,6 +69,7 @@ public sealed class RealDevelopTests
         try
         {
             await vm.InitializeAsync();
+            vm.CurrentPage = Page.Library;   // the app opens on Home
             if (!s.Library.GetFolders().Any(f => f.Path.TrimEnd('/') == folder.TrimEnd('/'))) await s.Library.AddFolderAsync(folder);
 
             async Task<bool> Settle(Func<bool> until, int timeoutMs)
