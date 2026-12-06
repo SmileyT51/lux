@@ -448,7 +448,8 @@ public class AnimatePlaybackTests(ITestOutputHelper output)
         Assert.True(pl.DisplayBytes <= AnimationPlayerViewModel.MaxDisplayBytes);
         Assert.True(pl.DisplayFrameSize.W <= view.Bounds.Width + 1 && pl.DisplayFrameSize.H <= view.Bounds.Height + 1);
         Assert.True(pl.DisplayFrameSize.W < f.Width);
-        Assert.Equal((double)f.Width / f.Height, (double)pl.DisplayFrameSize.W / pl.DisplayFrameSize.H, 2);
+        // the frame's shape is kept to the pixel (whole-pixel sizes: a ratio compared to two decimals depends on the picture area's width)
+        Assert.True(Math.Abs(pl.DisplayFrameSize.H * (double)f.Width / f.Height - pl.DisplayFrameSize.W) <= 1);
         Assert.True(await PlaysAsync(h, pl));
         // the panel closes: the frames are released
         h.Library.CloseAnimate();

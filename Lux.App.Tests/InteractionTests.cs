@@ -390,6 +390,6 @@ public sealed class InteractionTests
         Assert.False(Item("Select All").IsEnabled);
         Assert.False(Item("Export…").IsEnabled);
         h.Vm.IsFirstRun = true;
-        Assert.False(Item("Develop").IsEnabled);
+        Assert.True(Item("Edit").IsEnabled);   // nothing is disabled on first run: the Edit page says how to begin
     }
 }

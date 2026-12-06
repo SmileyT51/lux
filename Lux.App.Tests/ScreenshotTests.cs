@@ -49,6 +49,10 @@ public sealed class ScreenshotTests
         await using var h = await Harness.CreateAsync(new FakeLibraryOptions { Empty = true });
         Assert.True(h.Vm.IsFirstRun);
         h.Shot("04-first-run");
+        h.Vm.ShowPageCommand.Execute(Page.Develop);   // Edit stays reachable on first run and says how to begin
+        await h.SettleAsync();
+        Assert.True(h.Vm.IsDevelop);
+        h.Shot("04b-first-run-edit");
     }
 
     [AvaloniaFact]

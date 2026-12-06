@@ -39,6 +39,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
             if (e.PropertyName is nameof(DevelopViewModel.StatusZoom) or nameof(DevelopViewModel.StatusQuality) or nameof(DevelopViewModel.StatusSaved)
                 or nameof(DevelopViewModel.HeaderText))
                 RaiseStatus();
+            if (e.PropertyName is nameof(DevelopViewModel.HasItem)) OnPropertyChanged(nameof(ShowToolbar));
         };
         Queue.PropertyChanged += (_, e) =>
         {
@@ -48,7 +49,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
         Library.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(LibraryViewModel.SelectedCount)) RaiseStatus();
-            if (e.PropertyName is nameof(LibraryViewModel.IsAnimateOpen)) OnPropertyChanged(nameof(ShowLibraryTools));
+            if (e.PropertyName is nameof(LibraryViewModel.IsAnimateOpen)) { OnPropertyChanged(nameof(ShowLibraryTools)); OnPropertyChanged(nameof(ShowToolbar)); }
         };
         _events.CapturesChanged += (_, _) => ScheduleStats();
         _events.FoldersChanged += () => { ScheduleStats(); _ = Settings?.RefreshFoldersAsync(); };
@@ -122,7 +123,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
         if (oldValue == Page.Develop && value != Page.Develop) Develop.EndTool();
         OnPropertyChanged(nameof(IsLibrary)); OnPropertyChanged(nameof(IsDevelop)); OnPropertyChanged(nameof(IsQueue));
         OnPropertyChanged(nameof(IsCamera)); OnPropertyChanged(nameof(IsSettings)); OnPropertyChanged(nameof(ShowLibraryTools));
-        OnPropertyChanged(nameof(ShowEmpty)); OnPropertyChanged(nameof(ShowLibraryPage));
+        OnPropertyChanged(nameof(ShowToolbar)); OnPropertyChanged(nameof(ShowEmpty)); OnPropertyChanged(nameof(ShowLibraryPage));
         RaiseStatus();
         _s.Library.Settings.SetValue("window.page", value.ToString());
         if (value == Page.Settings)
@@ -140,6 +141,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     public bool IsSettings => CurrentPage == Page.Settings;
     /// <summary>The header's filter and view switch: on the Library page, but not while the Animate panel's preview covers the grid.</summary>
     public bool ShowLibraryTools => IsLibrary && !IsFirstRun && !Library.IsAnimateOpen;
+    /// <summary>The slim toolbar above the page: Library's tools, or Edit's capture name and view modes while a photo is open.</summary>
+    public bool ShowToolbar => ShowLibraryTools || (IsDevelop && Develop.HasItem);
     public bool ShowEmpty => IsLibrary && IsFirstRun;
     public bool ShowLibraryPage => IsLibrary && !IsFirstRun;
     public string QueueTabLabel => Queue.TabLabel;
@@ -167,7 +170,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     [ObservableProperty] bool _isFirstRun;
     partial void OnIsFirstRunChanged(bool value)
     {
-        OnPropertyChanged(nameof(ShowLibraryTools)); OnPropertyChanged(nameof(ShowEmpty)); OnPropertyChanged(nameof(ShowLibraryPage));
+        OnPropertyChanged(nameof(ShowLibraryTools)); OnPropertyChanged(nameof(ShowToolbar)); OnPropertyChanged(nameof(ShowEmpty)); OnPropertyChanged(nameof(ShowLibraryPage));
         RaiseStatus();
     }
 
@@ -332,7 +335,22 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     {
         OnPropertyChanged(nameof(StatusLeft)); OnPropertyChanged(nameof(StatusAnalysis)); OnPropertyChanged(nameof(StatusCache));
         OnPropertyChanged(nameof(StatusDevice));
+        OnPropertyChanged(nameof(CameraBadge)); OnPropertyChanged(nameof(IsCameraConnected));
+        OnPropertyChanged(nameof(CameraCardTitle)); OnPropertyChanged(nameof(CameraCardLine));
     }
+
+    // ============================================================================================================ sidebar camera
+
+    /// <summary>The Camera nav item's pill: new captures on the connected camera (none: hidden).</summary>
+    public string? CameraBadge => Camera.Status is { IsOpen: true, New: > 0 } s ? Text.Number(s.New) : null;
+    public bool IsCameraConnected => Camera.Status.IsOpen;
+    public string CameraCardTitle => Camera.Status.IsOpen ? $"{Camera.Status.DeviceName ?? "Camera"} connected" : "No camera";
+    public string CameraCardLine => Camera.Status switch
+    {
+        { IsOpen: true } s => "USB · " + Text.Count(s.Captures, "photo", "photos"),
+        { State: CameraState.Connecting or CameraState.Busy or CameraState.Error } s => CameraDeviceStatus.Describe(s),
+        _ => "Plug in the L16 by USB",
+    };
 
     public string StatusLeft
     {

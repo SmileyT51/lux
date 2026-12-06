@@ -262,6 +262,10 @@ public sealed class PanelsAndQualityTests
             // up to a little before the split's divider (the same columns are compared in every mode)
             double divider = t.DisplayRect.X + t.DisplayRect.Width * v.SplitPosition;
             w = Math.Clamp((int)((divider - 16) * k), 1, w);
+            // and below the split's "Before" label, which sits on the picture's top edge (inside the band only when the picture is wide)
+            int top = Math.Max(band, (int)((t.DisplayRect.Y + 40) * k));
+            y0 += top - band;
+            hh -= top - band;
         }
         using var fb = frame.Lock();
         var o = new byte[w * hh * 4];
