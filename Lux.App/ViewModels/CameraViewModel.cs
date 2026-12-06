@@ -104,6 +104,7 @@ public sealed partial class CameraViewModel : ObservableObject
         _s = s;
         _cam = s.Camera;
         _notify = notify;
+        Live = new LiveViewModel(s.Live);
         _status = _cam.Status;
         var settings = s.Library.Settings;
         _destination = settings.GetValue("camera.destination") is { Length: > 0 } d ? d : _cam.DefaultDestination;
@@ -716,8 +717,18 @@ public sealed partial class CameraViewModel : ObservableObject
         }
     }
 
+    // ============================================================================================================ Import | Live
+
+    /// <summary>The page's Live mode (beta): the camera's screen and its shutter, over USB.</summary>
+    public LiveViewModel Live { get; }
+    [ObservableProperty] bool _isLiveMode;
+    partial void OnIsLiveModeChanged(bool value) => Live.IsSelected = value;
+    [RelayCommand] void ShowImport() => IsLiveMode = false;
+    [RelayCommand] void ShowLive() => IsLiveMode = true;
+
     void RaiseState()
     {
+        Live.SetStatus(_status);
         OnPropertyChanged(nameof(Status)); OnPropertyChanged(nameof(State)); OnPropertyChanged(nameof(IsOpen)); OnPropertyChanged(nameof(StateTitle)); OnPropertyChanged(nameof(ConnectedText)); OnPropertyChanged(nameof(ConnectedLead)); OnPropertyChanged(nameof(SerialTip));
         OnPropertyChanged(nameof(StateLine)); OnPropertyChanged(nameof(IsListing)); OnPropertyChanged(nameof(ListingIndeterminate)); OnPropertyChanged(nameof(ListingProgress));
         OnPropertyChanged(nameof(CanRetry)); OnPropertyChanged(nameof(CanReread)); OnPropertyChanged(nameof(IsWarning)); OnPropertyChanged(nameof(IsNewFilter));

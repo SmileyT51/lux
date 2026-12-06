@@ -30,7 +30,7 @@ public sealed class CameraTests
     readonly ITestOutputHelper _out;
     public CameraTests(ITestOutputHelper output) => _out = output;
 
-    sealed record Rig(Harness H, FakeCamera Camera, CameraService Service, string Dest) : IAsyncDisposable
+    internal sealed record Rig(Harness H, FakeCamera Camera, CameraService Service, string Dest) : IAsyncDisposable
     {
         public CameraViewModel Vm => H.Vm.Camera;
         public CameraView View => H.Window.FindControl<CameraView>("CameraPage")!;
@@ -39,7 +39,8 @@ public sealed class CameraTests
         public Task SettleThumbsAsync() => H.SettleAsync(() => Vm.Thumbnails.InFlight == 0, 8000);
     }
 
-    static async Task<Rig> OpenAsync(string name, FakeCameraOptions? camera = null, bool plugged = true, bool connect = true, FakeLibraryOptions? library = null)
+    internal static async Task<Rig> OpenAsync(string name, FakeCameraOptions? camera = null, bool plugged = true, bool connect = true, FakeLibraryOptions? library = null,
+                                              Lux.Engine.Mtp.Adb.ILiveCamera? live = null)
     {
         FakeCamera? fc = null; CameraService? svc = null;
         string dest = M5.Fresh(Path.Combine("ui", name));
@@ -53,7 +54,7 @@ public sealed class CameraTests
                 Log = line => M5.Record("ui-camera-log.txt", $"[{name}] {line}"),
             });
             return svc;
-        });
+        }, live: live);
         var rig = new Rig(h, fc!, svc!, Path.Combine(dest, "Light"));
         h.Vm.CurrentPage = Page.Camera;
         await h.SettleAsync();

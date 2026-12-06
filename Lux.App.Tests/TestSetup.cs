@@ -158,7 +158,8 @@ public sealed class Harness : IAsyncDisposable
     public LibraryViewModel Library => Vm.Library;
 
     public static async Task<Harness> CreateAsync(FakeLibraryOptions? options = null, double width = 1440, double height = 900, FakeDevelopOptions? develop = null,
-                                                  Func<FakeLibrary, ICameraService>? camera = null, bool allTools = true, Page? page = Page.Library)
+                                                  Func<FakeLibrary, ICameraService>? camera = null, bool allTools = true, Page? page = Page.Library,
+                                                  Lux.Engine.Mtp.Adb.ILiveCamera? live = null)
     {
         TestWindows.CloseStray();
         var lib = new FakeLibrary((options ?? new FakeLibraryOptions()) with { AutoTick = false });
@@ -170,7 +171,7 @@ public sealed class Harness : IAsyncDisposable
         var s = new AppServices(lib)
         {
             Lumen = new ContractLumenScanner(lib), Device = cam != null ? new CameraDeviceStatus(cam) : new NoDeviceStatus(), Camera = cam ?? new UnavailableCameraService(),
-            Platform = platform,
+            Platform = platform, Live = live,
             AppDataDir = Paths.AppData("tests"), IsFake = true,
             Develop = new FakeDevelopService(lib, develop ?? new FakeDevelopOptions { Timings = FakeTimings.Fast, OpenDelayMs = 0, SaveDelayMs = 20 }),
         };

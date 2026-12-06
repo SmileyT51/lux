@@ -40,6 +40,8 @@ public sealed class AppServices : IAsyncDisposable
     public required IDeviceStatus Device { get; init; }
     /// <summary>The camera (the Camera page): the real service over libgphoto2, the fake camera of <c>--fake</c>, or "not available".</summary>
     public ICameraService Camera { get; init; } = new UnavailableCameraService();
+    /// <summary>The Camera page's Live mode (adb over USB); null where there is none (the fake camera, the tests).</summary>
+    public Lux.Engine.Mtp.Adb.ILiveCamera? Live { get; init; }
     /// <summary>The app's own updates: the real service in an installed copy, otherwise "not available".</summary>
     public IUpdateService Updates { get; init; } = new NoUpdateService();
     public required IPlatformServices Platform { get; set; }
@@ -122,6 +124,7 @@ public static class CompositionRoot
             Platform = platform, AppDataDir = appData, IsFake = false,
             Updates = new VelopackUpdateService(),
             Develop = Develop.ContractDevelopService.Create(lib),
+            Live = new Lux.Engine.Mtp.Adb.AdbLive(),
         };
     }
 }

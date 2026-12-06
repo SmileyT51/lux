@@ -122,6 +122,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     {
         // a Develop tool belongs to its page: leaving the page ends it, so its option bar is not there on return
         if (oldValue == Page.Develop && value != Page.Develop) Develop.EndTool();
+        Camera.Live.OnPage = value == Page.Camera;   // the live view polls the camera only while its page shows
         OnPropertyChanged(nameof(IsHome)); OnPropertyChanged(nameof(IsLibrary)); OnPropertyChanged(nameof(IsDevelop)); OnPropertyChanged(nameof(IsQueue));
         OnPropertyChanged(nameof(IsCamera)); OnPropertyChanged(nameof(IsSettings)); OnPropertyChanged(nameof(ShowLibraryTools));
         OnPropertyChanged(nameof(ShowToolbar)); OnPropertyChanged(nameof(ShowAddPhotosFirst)); OnPropertyChanged(nameof(ShowLibraryPage));
@@ -400,6 +401,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IAsyncDisp
     {
         // an open Animate panel stops its preview (no frame arrives for a closed window) and lets its capture go
         Library.CloseAnimate();
+        Camera.Live.Dispose();
         Develop.AnimatePanel = null;
         await Develop.DisposeAsync().ConfigureAwait(false);
         _events.Dispose();

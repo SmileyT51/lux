@@ -72,6 +72,9 @@
       <Setter Property="StrokeLineCap" Value="Round" />
       <Setter Property="StrokeJoin" Value="Round" />
     </Style>
+    <Style Selector="Button#ShutterButton:disabled Ellipse">
+      <Setter Property="Opacity" Value="0.3" />
+    </Style>
   </UserControl.Styles>
 
   <DockPanel>
@@ -96,9 +99,21 @@
           <ProgressBar x:Name="ListingBar" IsVisible="{Binding IsListing}" IsIndeterminate="{Binding ListingIndeterminate}" Value="{Binding ListingProgress}"
                        Minimum="0" Maximum="1" Width="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
         </StackPanel>
-        <!-- room for a later "Import | Live" switch -->
-        <Panel Grid.Column="2" x:Name="ModeSwitchSlot" />
-        <StackPanel x:Name="HeaderTools" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+        <!-- the page's two modes: the captures to import, and the live view (beta) -->
+        <StackPanel Grid.Column="2" x:Name="ModeSwitchSlot" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Background="{DynamicResource LuxCard}" CornerRadius="10" Padding="3">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <Button x:Name="ModeImport" Classes="seg" Classes.selected="{Binding !IsLiveMode}" Content="Import" Command="{Binding ShowImportCommand}"
+                      ToolTip.Tip="The captures on the camera, to copy into your library" />
+              <Button x:Name="ModeLive" Classes="seg" Classes.selected="{Binding IsLiveMode}" Content="Live" Command="{Binding ShowLiveCommand}"
+                      ToolTip.Tip="See the camera's screen and take photos from here (USB cable)" />
+            </StackPanel>
+          </Border>
+          <Border x:Name="BetaPill" BorderBrush="#59A9DCFF" BorderThickness="1" CornerRadius="6" Padding="8,2" VerticalAlignment="Center" IsVisible="{Binding IsLiveMode}">
+            <TextBlock Text="BETA" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource LuxAccent}" />
+          </Border>
+        </StackPanel>
+        <StackPanel x:Name="HeaderTools" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center" IsVisible="{Binding !IsLiveMode}">
           <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsOpen}">
             <CheckBox x:Name="ShowTrashBox" Content="Include the camera's trash" IsChecked="{Binding ShowTrash}" VerticalAlignment="Center" FontSize="13"
                       AutomationProperties.Name="Show the camera's trash" ToolTip.Tip="Also show the photos in the camera's trash (over a USB cable with USB debugging on)" />
@@ -111,7 +126,7 @@
     </Border>
 
     <!-- ============================================================ the filter -->
-    <Grid DockPanel.Dock="Top" Margin="32,18,32,4" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+    <Grid DockPanel.Dock="Top" Margin="32,18,32,4" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding !IsLiveMode}">
       <Border Background="{DynamicResource LuxCard}" CornerRadius="10" Padding="3" VerticalAlignment="Center" IsEnabled="{Binding IsOpen}">
         <StackPanel Orientation="Horizontal" Spacing="2">
           <Button x:Name="FilterNew" Classes="seg" Classes.selected="{Binding IsNewFilter}" Content="{Binding NewLabel}"
@@ -129,7 +144,7 @@
     </Grid>
 
     <!-- ============================================================ the import bar -->
-    <Border DockPanel.Dock="Bottom" Background="{DynamicResource LuxPanel}" BorderBrush="{DynamicResource LuxHairline}" BorderThickness="0,1,0,0" Padding="32,16">
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource LuxPanel}" BorderBrush="{DynamicResource LuxHairline}" BorderThickness="0,1,0,0" Padding="32,16" IsVisible="{Binding !IsLiveMode}">
       <StackPanel Spacing="12">
         <!-- the options behind "Change…" -->
         <Grid x:Name="ImportOptions" ColumnDefinitions="*,24,*" Margin="0,0,0,4" IsVisible="{Binding ShowImportOptions}">
@@ -210,8 +225,84 @@
       </StackPanel>
     </Border>
 
-    <!-- ============================================================ the captures -->
     <Panel>
+    <!-- ============================================================ the live view (beta) -->
+    <Panel IsVisible="{Binding IsLiveMode}">
+    <Grid x:Name="LivePanel" DataContext="{Binding Live}" x:DataType="vm:LiveViewModel" ColumnDefinitions="*,300" ColumnSpacing="24" Margin="32,24,32,24">
+      <Border CornerRadius="16" ClipToBounds="True" Background="Black">
+        <Panel>
+          <Image x:Name="LiveImage" Source="{Binding Frame}" Stretch="Uniform" IsVisible="{Binding HasFrame}" AutomationProperties.Name="Live view from the camera" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="16" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding HasFrame}">
+            <Border Background="#BF0B0C0E" CornerRadius="8" Padding="10,5">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="#FF6B6B" VerticalAlignment="Center" />
+                <TextBlock Text="LIVE" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <Border Background="#BF0B0C0E" CornerRadius="999" Padding="14,6" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsVisible="{Binding HasFrame}">
+            <TextBlock Classes="secondary" FontSize="12" Text="Live preview (beta), about 1 frame per second" />
+          </Border>
+          <!-- the self-timer counting down, and "Shot taken" -->
+          <Border Background="#BF0B0C0E" CornerRadius="999" Width="120" Height="120" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  IsVisible="{Binding IsCounting}">
+            <TextBlock x:Name="CountdownText" Text="{Binding Countdown}" FontSize="56" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <Border x:Name="ShotTakenBadge" Background="#BF0B0C0E" CornerRadius="999" Padding="18,10" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding JustShot}">
+            <TextBlock Text="Shot taken" FontSize="16" FontWeight="SemiBold" />
+          </Border>
+          <!-- no USB, no adb, or waiting for the camera -->
+          <Border Classes="card" IsVisible="{Binding ShowEmpty}" MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+            <StackPanel Spacing="10">
+              <TextBlock x:Name="LiveEmptyTitle" Classes="large" Text="{Binding EmptyTitle}" />
+              <TextBlock x:Name="LiveEmptyText" Classes="secondary wrap" LineHeight="20" Text="{Binding EmptyText}" />
+              <Button Content="Open the camera app" Command="{Binding OpenCameraAppCommand}" IsVisible="{Binding CanOpenCameraApp}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+        </Panel>
+      </Border>
+
+      <DockPanel Grid.Column="1">
+        <Border Classes="card" DockPanel.Dock="Top" CornerRadius="16">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Self-timer" FontSize="14" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Classes="mono secondary" Text="{Binding TimerLabel}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="TimerOff" Classes="chip" Classes.on="{Binding IsTimerOff}" Content="Off" Command="{Binding SetTimerCommand}" CommandParameter="0" />
+              <Button x:Name="Timer2" Classes="chip" Classes.on="{Binding IsTimer2}" Content="2 s" Command="{Binding SetTimerCommand}" CommandParameter="2" />
+              <Button x:Name="Timer5" Classes="chip" Classes.on="{Binding IsTimer5}" Content="5 s" Command="{Binding SetTimerCommand}" CommandParameter="5" />
+              <Button x:Name="Timer10" Classes="chip" Classes.on="{Binding IsTimer10}" Content="10 s" Command="{Binding SetTimerCommand}" CommandParameter="10" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" DockPanel.Dock="Top" CornerRadius="16" Margin="0,16,0,0">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock x:Name="ShotsText" Text="{Binding ShotsText}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Text="They land on the camera, ready to import" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="link" Content="Import" Command="{Binding $parent[UserControl].((vm:CameraViewModel)DataContext).ShowImportCommand}" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="12" HorizontalAlignment="Center" Margin="0,0,0,4">
+          <Button x:Name="ShutterButton" Width="88" Height="88" CornerRadius="44" Padding="5" Background="Transparent" BorderBrush="{DynamicResource LuxText}" BorderThickness="4"
+                  HorizontalAlignment="Center" Command="{Binding ShootCommand}" IsEnabled="{Binding CanShoot}" AutomationProperties.Name="Take photo" ToolTip.Tip="Take a photo (Space)">
+            <Ellipse Width="70" Height="70" Fill="{DynamicResource LuxAccent}" />
+          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+            <TextBlock Classes="secondary" FontSize="13" Text="Space to take a photo" VerticalAlignment="Center" />
+            <Button Classes="info" ToolTip.Tip="Remote control shows the L16's own screen and presses its shutter, over the USB cable. The picture lags a little; the photo itself is full quality." />
+          </StackPanel>
+        </StackPanel>
+        <Panel />
+      </DockPanel>
+    </Grid>
+    </Panel>
+
+    <!-- ============================================================ the captures -->
+    <Panel IsVisible="{Binding !IsLiveMode}">
       <ScrollViewer x:Name="CameraScroll" IsVisible="{Binding ShowGrid}" HorizontalScrollBarVisibility="Disabled">
         <c:RowsControl x:Name="CameraRows" ItemsSource="{Binding Rows}" Margin="32,0,32,16" Gap="12" RowMargin="0,0,0,12">
           <c:RowsControl.ItemsPanel>
@@ -283,6 +374,7 @@
         <TextBlock Classes="heading" Text="No captures on the camera" HorizontalAlignment="Center" />
         <TextBlock Classes="secondary" Text="The camera holds no Light L16 captures (.lri files)." HorizontalAlignment="Center" />
       </StackPanel>
+    </Panel>
     </Panel>
   </DockPanel>
 </UserControl>
