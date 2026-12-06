@@ -399,6 +399,8 @@
   <Style Selector="Border.stripcell">
     <Setter Property="Width" Value="72" />
     <Setter Property="Height" Value="55" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="ClipToBounds" Value="True" />
     <Setter Property="BorderThickness" Value="2" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="Background" Value="{DynamicResource LuxPlaceholder}" />
@@ -418,6 +420,7 @@
     <Setter Property="FontSize" Value="{DynamicResource LuxFontSizeSmall}" />
   </Style>
   <Style Selector="Button.toolrow">
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -430,9 +433,13 @@
   </Style>
   <Style Selector="Button.historyrow">
     <Setter Property="Padding" Value="10,0" />
-    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Foreground" Value="{DynamicResource LuxTextSecondary}" />
+    <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="Button.historyrow.current">
+    <Setter Property="Foreground" Value="{DynamicResource LuxText}" />
     <Setter Property="Background" Value="{DynamicResource LuxSelection}" />
   </Style>
   <Style Selector="Button.historyrow.undone TextBlock">

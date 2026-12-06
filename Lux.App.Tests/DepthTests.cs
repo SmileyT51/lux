@@ -52,6 +52,37 @@ public sealed class DepthTests
 
     // ================================================================================================================ depth effect
 
+    /// <summary>The quick picks under the aperture slider: a click on "f/4" sets f/4 as one history step, lights that chip and moves the slider; "All sharp" is off.</summary>
+    [AvaloniaFact]
+    public async Task Aperture_quick_pick_sets_the_stop_and_lights_its_chip()
+    {
+        await using var h = await DevelopHarness.OpenAsync();
+        var d = h.DepthVm();
+        var s = h.Session();
+        Button Chip(string name) => h.DevelopView().GetVisualDescendants().OfType<Button>().First(b => b.Name == name);
+        Assert.Equal("f/2.0", d.Aperture.ValueText);
+        Assert.Contains("on", Chip("ApertureStop2").Classes);
+        int steps = s.History.Count;
+        var f4 = Chip("ApertureStop4");
+        Assert.Equal("f/4", f4.Content);
+        f4.Command!.Execute(f4.CommandParameter);
+        await h.SettleDepthAsync();
+        Assert.Equal(4.0, s.FakeDepth.FNumber!.Value, 6);
+        Assert.Equal("f/4.0", d.Aperture.ValueText);
+        Assert.Equal(steps + 1, s.History.Count);
+        Assert.StartsWith("Depth effect f/4", s.History[^1]);
+        Assert.Contains("on", f4.Classes);
+        Assert.DoesNotContain("on", Chip("ApertureStop2").Classes);
+        // a typed f/6 lights the nearest stop in log terms (f/8)
+        d.Aperture.EditText = "6"; d.Aperture.CommitText();
+        Assert.Contains("on", Chip("ApertureStop8").Classes);
+        var off = Chip("ApertureStopOff");
+        off.Command!.Execute(off.CommandParameter);
+        await h.SettleDepthAsync();
+        Assert.Null(s.FakeDepth.FNumber);
+        Assert.Contains("on", off.Classes);
+    }
+
     [AvaloniaFact]
     public async Task Depth_effect_controls_off_state_typed_values_and_live_drag()
     {

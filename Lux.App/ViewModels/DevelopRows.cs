@@ -29,6 +29,15 @@ public sealed partial class AdjustmentRowViewModel : ObservableObject, IAdjustme
     public string Key => Spec.Key;
     public string Name => Spec.Name;
     public string Tip => Spec.Toggle ? Spec.Tip ?? Spec.Name : (Spec.Tip ?? Spec.Name) + " — double-click the name to reset, click the number to type a value";
+    /// <summary>A plain sentence for the "i" marker beside jargon names (null: no marker).</summary>
+    public string? Hint => Key switch
+    {
+        AdjustmentKeys.Exposure => "Makes the whole photo brighter or darker, in camera stops. +1 doubles the light.",
+        AdjustmentKeys.HighlightRecovery => "Brings back detail in the brightest parts, like a sky that came out white.",
+        AdjustmentKeys.Clarity => "Adds punch to the mid-tones so edges and texture stand out, without changing the overall brightness.",
+        _ => null,
+    };
+    public bool HasHint => Hint != null;
     /// <summary>The row is a switch (a check box) and not a slider.</summary>
     public bool IsToggle => Spec.Toggle;
     public bool IsSlider => !Spec.Toggle;
@@ -169,6 +178,16 @@ public sealed partial class ToolViewModel(string name, string key, string tip, b
     /// <summary>Shown without "All tools" (focus and crop; the depth-editing tools need "All tools").</summary>
     public bool IsSimple => Kind is PageTool.Focus or PageTool.Crop;
     [ObservableProperty] string _tip = tip;
+    /// <summary>A plain sentence for the "i" marker beside jargon names (null: no marker).</summary>
+    public string? Hint { get; } = name switch
+    {
+        "Refine edge" => "Fixes the outline of an object in the depth map, so the blur does not spill over its edge.",
+        "Blend area" => "Smooths the depth of a surface so the blur changes evenly across it.",
+        "Match depth" => "Tells Lux that an area is at one distance, so it blurs or stays sharp together.",
+        "Quick select" => "Pick an area by painting roughly; Lux follows the edges of the photo for you.",
+        _ => null,
+    };
+    public bool HasHint => Hint != null;
     public bool IsAvailable { get; } = available;
     [ObservableProperty] bool _isActive;
     /// <summary>The depth map is not ready: the row is dimmed (a click explains why and offers "Analyze now").</summary>

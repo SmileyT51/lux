@@ -46,6 +46,8 @@ public sealed class DevelopTests
     static double Drag(Harness h, string key, double from, double to, int steps = 8)
     {
         var s = SliderOf(h, key);
+        s.BringIntoView();   // the Adjust cards scroll: bring the row into the panel first
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         // the thumb's track runs from 8 to width − 8
         Point P(double f) => s.TranslatePoint(new Point(8 + f * (s.Bounds.Width - 16), s.Bounds.Height / 2), h.Window)!.Value;
         double worst = 0;
@@ -129,6 +131,8 @@ public sealed class DevelopTests
         int before = s.FakeTiles.Requests.Count;
         // press, move, and look at the picture while still dragging
         var slider = SliderOf(h, AdjustmentKeys.Exposure);
+        slider.BringIntoView();   // the Adjust cards put exposure below the depth card: scroll it in
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         Point P(double f) => slider.TranslatePoint(new Point(8 + f * (slider.Bounds.Width - 16), slider.Bounds.Height / 2), h.Window)!.Value;
         h.Window.MouseDown(P(0.5), MouseButton.Left);
         double worst = 0;

@@ -119,7 +119,7 @@ public sealed partial class DepthViewModel : ObservableObject
         nameof(IsBusy), nameof(ActivityText), nameof(ActivityProgress), nameof(ActivityIndeterminate), nameof(CanCancelActivity),
         nameof(HistoryStatus), nameof(IsRebuilding), nameof(RebuildText), nameof(RebuildProgress), nameof(IsUnreliable), nameof(UnreliableText), nameof(UnreliableShort),
         nameof(HasDepthEdits), nameof(CanImportLumen), nameof(CanRefineDepth), nameof(CurrentVersionName), nameof(HasMessage), nameof(MessageText), nameof(MessageIsWarning), nameof(LineText),
-        nameof(ShowLine), nameof(SelectionOpacity), nameof(ShowsSelectionTint), nameof(CanStartClean), nameof(IsApplyingStroke),
+        nameof(ShowLine), nameof(SelectionOpacity), nameof(ShowsSelectionTint), nameof(CanStartClean), nameof(IsApplyingStroke), nameof(ShowClickHint), nameof(ClickHintText),
     };
 
     // ============================================================================================================ readiness
@@ -197,12 +197,19 @@ public sealed partial class DepthViewModel : ObservableObject
         if (_d is not { } d) return;
         if (!IsReady) { ShowMessage(ReadinessTitle + ". " + ReadinessText, warning: true); return; }
         var r = await d.FocusAtAsync(p).ConfigureAwait(true);
+        if (r.Ok) s_refocused = true;
         if (r.Ok) ShowMessage($"Focused at {DepthText.Distance(r.DepthMm!.Value)}", warning: false, seconds: 3);
         else ShowMessage(r.Reason ?? "This point can't be focused on.", warning: true);
         Refresh();
     }
 
     // ============================================================================================================ tools
+
+    /// <summary>Set once a focus click worked in this run of the app: the page's click-to-focus hint is for the first time only.</summary>
+    static bool s_refocused;
+    /// <summary>Focus is set by clicking with the focus tool (F): the hint shows while the depth is ready, nothing was refocused yet and no other tool is in use.</summary>
+    public bool ShowClickHint => IsReady && !s_refocused && (Tool is PageTool.None or PageTool.Focus);
+    public string ClickHintText => IsFocusTool ? "Click anywhere in the photo to set the focus" : "Press F, then click in the photo to set the focus";
 
     [ObservableProperty] PageTool _tool;
     [ObservableProperty] bool _isPicking;
@@ -820,6 +827,32 @@ public sealed partial class ApertureRowViewModel(DepthViewModel owner) : Observa
     public bool IsEnabled => owner.IsReady;
     public string ValueText => DepthText.FNumber(FOf(_shown));
     public bool IsOff => FOf(_shown) == null;
+
+    // quick picks under the slider: f/2, f/4, f/8 (all inside the usual f/2.0 to f/15.2 range; clamped when a module's widest is narrower) and "All sharp" = off
+    static readonly string[] StopKeys = ["2", "4", "8", "off"];
+    string ActiveStop
+    {
+        get
+        {
+            if (FOf(_shown) is not double f) return "off";
+            double hi = R.AllInFocusFNumber;
+            return StopKeys.Select(k => (k, v: k == "off" ? hi : StopF(k))).MinBy(t => Math.Abs(Math.Log(t.v) - Math.Log(f))).k;
+        }
+    }
+    double StopF(string key) => Math.Clamp(double.Parse(key, System.Globalization.CultureInfo.InvariantCulture), R.WidestFNumber, R.AllInFocusFNumber);
+    public bool IsStop2 => ActiveStop == "2";
+    public bool IsStop4 => ActiveStop == "4";
+    public bool IsStop8 => ActiveStop == "8";
+    public bool IsStopOff => ActiveStop == "off";
+
+    /// <summary>A quick pick: the same effect change as typing the f-number (one history step).</summary>
+    [RelayCommand]
+    void SetStop(string key)
+    {
+        if (D is not { } d || !owner.IsReady) return;
+        d.SetEffect(key == "off" ? null : StopF(key), d.FocusMm);
+        owner.Refresh();
+    }
     public string Tip => "Aperture of the depth effect: smaller f-numbers blur more of what is out of focus. At the right end the effect is off (everything sharp) — double-click the name to turn it off, click the number to type one.";
 
     /// <summary>The f-number at a slider position (the right end and its last hair = off).</summary>
@@ -879,6 +912,7 @@ public sealed partial class ApertureRowViewModel(DepthViewModel owner) : Observa
         _shown = p;
         if (!HasError && !IsEditing) EditText = ValueText;
         OnPropertyChanged(nameof(Position)); OnPropertyChanged(nameof(ValueText)); OnPropertyChanged(nameof(IsOff)); OnPropertyChanged(nameof(IsEnabled));
+        OnPropertyChanged(nameof(IsStop2)); OnPropertyChanged(nameof(IsStop4)); OnPropertyChanged(nameof(IsStop8)); OnPropertyChanged(nameof(IsStopOff));
     }
 }
 

@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -28,6 +30,30 @@ public sealed class DevelopScreenshotTests
         await Edit(h, (AdjustmentKeys.Exposure, 0.3), (AdjustmentKeys.Contrast, 12), (AdjustmentKeys.Highlights, -20), (AdjustmentKeys.Shadows, 15),
                    (AdjustmentKeys.Vibrance, 8));
         h.ShotM2("01-develop-single");
+    }
+
+    [AvaloniaFact]
+    public async Task Develop_simple_panel()
+    {
+        await using var h = await DevelopHarness.OpenAsync(allTools: false);
+        h.Develop().Refresh();
+        await h.SettlePictureAsync();
+        h.ShotM2("01b-develop-simple");
+    }
+
+    [AvaloniaFact]
+    public async Task Develop_all_tools_scrolled()
+    {
+        await using var h = await DevelopHarness.OpenAsync();
+        h.Develop().Refresh();
+        await h.SettlePictureAsync();
+        var scroll = h.DevelopView().GetVisualDescendants().OfType<ScrollViewer>().First(x => x.Name == "PanelScroll");
+        scroll.Offset = new Avalonia.Vector(0, 520);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        h.ShotM2("01c-develop-all-tools-scrolled");
+        scroll.Offset = new Avalonia.Vector(0, 1400);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        h.ShotM2("01d-develop-all-tools-end");
     }
 
     [AvaloniaFact]
